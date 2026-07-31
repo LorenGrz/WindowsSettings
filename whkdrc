@@ -82,6 +82,7 @@ alt + shift + 0         : komorebic move-to-named-workspace 10
 
 # Layout y gestor
 alt + x                 : komorebic flip-layout horizontal
+alt + shift + x         : komorebic change-layout columns
 alt + y                 : komorebic flip-layout vertical
 alt + shift + r         : komorebic retile
 alt + p                 : komorebic toggle-pause
