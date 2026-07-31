@@ -1,0 +1,75 @@
+{
+    "$schema":  "https://raw.githubusercontent.com/LGUG2Z/komorebi/v0.1.41/schema.bar.json",
+    "font_family":  "JetBrains Mono",
+    "theme":  {
+                  "palette":  "Catppuccin",
+                  "name":  "Mocha",
+                  "accent":  "Mauve"
+              },
+    "left_widgets":  [
+                         {
+                             "Komorebi":  {
+                                              "workspaces":  {
+                                                                 "enable":  true,
+                                                                 "hide_empty_workspaces":  false,
+                                                                 "display":  "AllIconsAndText"
+                                                             },
+                                              "layout":  {
+                                                             "enable":  false
+                                                         },
+                                              "focused_window":  {
+                                                                     "enable":  true,
+                                                                     "show_icon":  true
+                                                                 }
+                                          }
+                         }
+                     ],
+    "right_widgets":  [
+                          {
+                              "Update":  {
+                                             "enable":  true
+                                         }
+                          },
+                          {
+                              "Media":  {
+                                            "enable":  false
+                                        }
+                          },
+                          {
+                              "Storage":  {
+                                              "enable":  false
+                                          }
+                          },
+                          {
+                              "Memory":  {
+                                             "enable":  false
+                                         }
+                          },
+                          {
+                              "Network":  {
+                                              "enable":  false,
+                                              "show_activity":  true,
+                                              "show_total_activity":  true
+                                          }
+                          },
+                          {
+                              "Date":  {
+                                           "enable":  true,
+                                           "format":  "DayDateMonthYear"
+                                       }
+                          },
+                          {
+                              "Time":  {
+                                           "enable":  true,
+                                           "format":  "TwentyFourHour"
+                                       }
+                          },
+                          {
+                              "Battery":  {
+                                              "enable":  true
+                                          }
+                          }
+                      ],
+    "monitor":  1,
+    "height":  42.5
+}
