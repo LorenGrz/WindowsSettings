@@ -1,0 +1,87 @@
+.shell powershell
+
+# Recargar configuraciones
+alt + o                 : taskkill /f /im whkd.exe; Start-Process whkd -WindowStyle hidden
+alt + shift + o         : komorebic reload-configuration
+alt + i                 : komorebic toggle-shortcuts
+
+# Ventana activa
+alt + w                 : komorebic close
+alt + m                 : komorebic minimize
+alt + shift + m         : if (Get-Process masir -ErrorAction SilentlyContinue) { Stop-Process -Name masir -Force } else { Start-Process 'C:\Program Files\masir\bin\masir.exe' -WindowStyle Hidden }
+alt + t                 : komorebic toggle-float
+alt + shift + f         : komorebic toggle-monocle
+alt + shift + return    : komorebic promote
+
+# Enfocar ventanas (flechas o Vim)
+alt + left              : komorebic focus left
+alt + down              : komorebic focus down
+alt + up                : komorebic focus up
+alt + right             : komorebic focus right
+alt + h                 : komorebic focus left
+alt + j                 : komorebic focus down
+alt + k                 : komorebic focus up
+alt + l                 : komorebic focus right
+alt + oem_4             : komorebic cycle-focus previous
+alt + oem_6             : komorebic cycle-focus next
+
+# Mover ventanas dentro del layout
+alt + shift + left      : komorebic move left
+alt + shift + down      : komorebic move down
+alt + shift + up        : komorebic move up
+alt + shift + right     : komorebic move right
+alt + shift + h         : komorebic move left
+alt + shift + j         : komorebic move down
+alt + shift + k         : komorebic move up
+alt + shift + l         : komorebic move right
+
+# Redimensionar: izquierda/derecha = ancho, arriba/abajo = alto
+alt + ctrl + left       : komorebic resize-axis horizontal decrease
+alt + ctrl + right      : komorebic resize-axis horizontal increase
+alt + ctrl + up         : komorebic resize-axis vertical decrease
+alt + ctrl + down       : komorebic resize-axis vertical increase
+
+# Cambiar de monitor: Alt + , / Alt + .
+alt + oem_comma         : komorebic cycle-monitor previous
+alt + oem_period        : komorebic cycle-monitor next
+
+# Mover ventana al monitor anterior/siguiente
+alt + shift + oem_comma  : komorebic cycle-move-to-monitor previous
+alt + shift + oem_period : komorebic cycle-move-to-monitor next
+
+# Apilar ventanas (Ctrl + Alt + Shift + Vim)
+ctrl + alt + shift + h  : komorebic stack left
+ctrl + alt + shift + j  : komorebic stack down
+ctrl + alt + shift + k  : komorebic stack up
+ctrl + alt + shift + l  : komorebic stack right
+ctrl + alt + shift + u  : komorebic unstack
+ctrl + alt + shift + oem_4 : komorebic cycle-stack previous
+ctrl + alt + shift + oem_6 : komorebic cycle-stack next
+
+# Workspaces nombrados: Alt cambia; Alt+Shift mueve la ventana
+alt + 1                 : komorebic focus-named-workspace 1
+alt + 2                 : komorebic focus-named-workspace 2
+alt + 3                 : komorebic focus-named-workspace 3
+alt + 4                 : komorebic focus-named-workspace 4
+alt + 5                 : komorebic focus-named-workspace 5
+alt + 6                 : komorebic focus-named-workspace 6
+alt + 7                 : komorebic focus-named-workspace 7
+alt + 8                 : komorebic focus-named-workspace 8
+alt + 9                 : komorebic focus-named-workspace 9
+alt + 0                 : komorebic focus-named-workspace 10
+alt + shift + 1         : komorebic move-to-named-workspace 1
+alt + shift + 2         : komorebic move-to-named-workspace 2
+alt + shift + 3         : komorebic move-to-named-workspace 3
+alt + shift + 4         : komorebic move-to-named-workspace 4
+alt + shift + 5         : komorebic move-to-named-workspace 5
+alt + shift + 6         : komorebic move-to-named-workspace 6
+alt + shift + 7         : komorebic move-to-named-workspace 7
+alt + shift + 8         : komorebic move-to-named-workspace 8
+alt + shift + 9         : komorebic move-to-named-workspace 9
+alt + shift + 0         : komorebic move-to-named-workspace 10
+
+# Layout y gestor
+alt + x                 : komorebic flip-layout horizontal
+alt + y                 : komorebic flip-layout vertical
+alt + shift + r         : komorebic retile
+alt + p                 : komorebic toggle-pause
