@@ -22,48 +22,48 @@
                      {
                          "workspaces":  [
                                             {
-                                                "name":  "1",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "1"
                                             },
                                             {
-                                                "name":  "2",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "2"
                                             },
                                             {
-                                                "name":  "3",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "3"
                                             },
                                             {
-                                                "name":  "4",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "4"
                                             },
                                             {
-                                                "name":  "5",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "5"
                                             }
                                         ]
                      },
                      {
                          "workspaces":  [
                                             {
-                                                "name":  "6",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "1"
                                             },
                                             {
-                                                "name":  "7",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "2"
                                             },
                                             {
-                                                "name":  "8",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "3"
                                             },
                                             {
-                                                "name":  "9",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "4"
                                             },
                                             {
-                                                "name":  "10",
-                                                "layout":  "BSP"
+                                                "layout":  "BSP",
+                                                "name":  "5"
                                             }
                                         ]
                      }
@@ -71,7 +71,7 @@
     "border_style":  "System",
     "bar_configurations":  [
                                "$Env:USERPROFILE/komorebi.bar.json",
-                               "$Env:USERPROFILE/komorebi.bar.1.json"
+                               "C:/Users/loren/Documents/Codex/2026-07-30/hola-lorenzo-soy-nadia-la-amiga/outputs/komorebi.bar.1.json"
                            ],
     "resize_delta":  25,
     "mouse_follows_focus":  false,
