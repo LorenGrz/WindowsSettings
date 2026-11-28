@@ -6,7 +6,7 @@
   "default_workspace_padding": 2,
   "default_container_padding": 2,
   "resize_delta": 25,
-  "mouse_follows_focus": false,
+  "mouse_follows_focus": true,
 
   "border": true,
   "border_width": 2,

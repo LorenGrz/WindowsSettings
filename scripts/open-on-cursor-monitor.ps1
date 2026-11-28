@@ -6,6 +6,9 @@
   los eventos de komorebi por named pipe y, cuando aparece una ventana nueva
   gestionada en otro monitor, la mueve con `komorebic move-to-monitor`.
 
+  Ademas, cuando un atajo cambia el monitor enfocado y el cursor quedo en el otro
+  (workspace destino vacio), lleva el cursor al centro del monitor enfocado.
+
   Se reconecta solo si komorebi se reinicia.
 #>
 param([string]$PipeName = 'komorebi-open-on-cursor')
@@ -17,8 +20,13 @@ using System; using System.Runtime.InteropServices;
 public static class CursorPos {
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
   [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 }
 '@
+
+# Comandos de teclado (whkd) que pueden cambiar el monitor enfocado
+$focusCommands = @('FocusWindow', 'CycleFocusWindow', 'CycleFocusMonitor', 'FocusMonitorNumber',
+  'MoveWindow', 'CycleMoveToMonitor', 'MoveToMonitorNumber', 'FocusWorkspaceNumber')
 
 $known = New-Object 'System.Collections.Generic.HashSet[long]'
 $initialized = $false
@@ -91,6 +99,20 @@ while ($true) {
       }
 
       $type = $n.event.type
+
+      # Cursor sigue al foco entre monitores. mouse_follows_focus solo centra el
+      # cursor si el monitor destino tiene una ventana; si su workspace esta vacio
+      # el cursor queda en el otro monitor y masir devuelve el foco ahi al mover
+      # el mouse (Alt+2 terminaba cambiando el workspace del monitor equivocado).
+      if ($focusCommands -contains $type) {
+        $focusedMonitor = [int]$state.monitors.focused
+        if ((Get-CursorMonitor $state) -ne $focusedMonitor) {
+          $r = $state.monitors.elements[$focusedMonitor].size
+          [void][CursorPos]::SetCursorPos([int]($r.left + $r.right / 2), [int]($r.top + $r.bottom / 2))
+        }
+        continue
+      }
+
       if ($type -eq 'Destroy') {
         [void]$known.Remove([long]$n.event.content[1].hwnd)
         continue
