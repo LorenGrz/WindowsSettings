@@ -1,6 +1,16 @@
-# komorebic-config
+# WindowsSettings
 
-Configuración personal de Komorebi para Windows 11 con dos monitores, Catppuccin Mocha, barras compactas, atajos estilo Hyprland, Masir y exclusión de CS2.
+Mi setup de Windows 11 estilo [Omarchy](https://github.com/LorenGrz/OmarchySettings): tiling con komorebi, atajos con whkd (Alt en lugar de Super), barra YASB que replica la de omarchy-shell y Flow Launcher como Walker. Tema Catppuccin Mocha, dos monitores 1920x1080.
+
+## Stack
+
+| Omarchy (Linux) | Windows | Archivo |
+|---|---|---|
+| Hyprland | komorebi | `komorebi.json`, `applications.json` |
+| Atajos de Hyprland | whkd | `whkdrc` |
+| omarchy-shell bar | YASB | `yasb/config.yaml`, `yasb/styles.css` |
+| Walker | Flow Launcher | (config propia de Flow) |
+| Focus follows mouse | masir | — |
 
 ## Requisitos
 
@@ -8,35 +18,66 @@ Configuración personal de Komorebi para Windows 11 con dos monitores, Catppucci
 winget install --exact --id LGUG2Z.komorebi
 winget install --exact --id LGUG2Z.whkd
 winget install --exact --id LGUG2Z.masir
+winget install --exact --id AmN.yasb
+winget install --exact --id Flow-Launcher.Flow-Launcher
 ```
 
-## Instalación
+Fuente: JetBrainsMono Nerd Font (familia `JetBrainsMono NF`).
 
-Ejecutar PowerShell dentro del repositorio:
+## Instalacion
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
+komorebic start --whkd --masir
+yasbc start
+yasbc enable-autostart
 ```
 
-Después:
+Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup".
 
-```powershell
-komorebic start --whkd --bar --masir --clean-state
-komorebic enable-autostart --whkd --bar --masir
-```
+## Look and feel (igual que Omarchy)
+
+- Gaps 2px, borde nativo de Windows 11 (`border_implementation: Windows`, sigue las esquinas redondeadas), acento azul `#89b4fa` (theme catppuccin de Omarchy).
+- Animacion de movimiento `EaseOutQuint` 200ms al mover/reacomodar ventanas.
+- Pendiente: slide al cambiar de workspace (como Hyprland/Mac). No existe en komorebi estable (v0.1.41); lo agrega el PR [LGUG2Z/komorebi#1750](https://github.com/LGUG2Z/komorebi/pull/1750), abierto. Cuando salga en una release, activarlo en `komorebi.json`:
+
+  ```json
+  "animation": {
+    "enabled": { "movement": true, "workspace": true },
+    "duration": { "movement": 200, "workspace": 400 },
+    "style": { "movement": "EaseOutQuint", "workspace": [0.05, 0.9, 0.1, 1.05] }
+  }
+  ```
+- Barra: menu + workspaces | reloj `dddd HH:mm` | tray, audio, red, power. Workspaces vacios al 50%, el activo muestra `󱓻`. Fondo opaco `#1e1e2e`.
 
 ## Atajos principales
 
-- `Alt + flechas`: enfocar ventanas.
-- `Alt + Shift + flechas`: mover ventanas.
-- `Alt + Ctrl + flechas`: redimensionar.
-- `Alt + ,` / `Alt + .`: monitor anterior/siguiente.
-- `Alt + Shift + ,` / `Alt + Shift + .`: mover ventana entre monitores.
-- `Alt + 1..0`: workspaces 1..10.
-- `Alt + Shift + 1..0`: mover ventana al workspace.
-- `Alt + W`: cerrar ventana.
-- `Alt + Shift + M`: encender/apagar Masir.
+| Atajo | Accion |
+|---|---|
+| `Alt + Enter` | Terminal (ignorado en CS2, ahi es fullscreen) |
+| `Alt + Space` | Flow Launcher (hotkey propio de Flow) |
+| `Alt + W` | Cerrar ventana |
+| `Alt + flechas` / `Alt + hjkl` | Enfocar ventana |
+| `Alt + Shift + flechas` / `hjkl` | Mover ventana |
+| `Alt + Ctrl + flechas` | Redimensionar |
+| `Alt + 1..5` / `Alt + Shift + 1..5` | Ir a / mover a workspace |
+| `Alt + ,` / `Alt + .` | Monitor anterior / siguiente |
+| `Alt + Shift + ,` / `.` | Mover ventana al otro monitor |
+| `Alt + T` | Flotar ventana |
+| `Alt + F` / `Alt + Shift + F` | Maximizar / monocle |
+| `Alt + Shift + B` / `E` / `S` | Chrome / Explorador / captura |
+| `Alt + Shift + O` / `Alt + O` | Recargar komorebi / whkd |
+| `Alt + Shift + Y` | Recargar YASB |
+| `Alt + P` | Pausar komorebi |
 
-## Notas para CS2
+## Juegos
 
-`cs2.exe` está excluido de Komorebi. Para fullscreen exclusivo con resolución estirada, apagar Masir antes de jugar.
+komorebi ignora todo lo que corre desde `steamapps\common`, `Epic Games\` y `Riot Games\`, mas las clases `UnrealWindow`, `UnityWndClass` y `SDL_app` (CS2). La barra se oculta en pantalla completa. Se usa Alt (no Win) para no depender de AutoHotkey con anti-cheats (FACEIT, Vanguard).
+
+## Gotchas
+
+- whkd no acepta nombres de proceso con guion en los bloques por app, y despues de un bloque `[ ]` tiene que haber al menos un atajo normal.
+- Claude Desktop usa `WS_EX_LAYERED`: esta en `layered_applications` + `manage_rules`, pero sin confirmar que komorebi lo gestione (pendiente: cerrarlo y reabrirlo con las reglas cargadas).
+- Si quedan huecos arriba/abajo despues de usar komorebi-bar: `komorebic monitor-work-area-offset <n> 0 0 0 0`.
+- Flow Launcher: desactivar "Dialog Jump" (`EnableDialogJump: false`). Su atajo Alt+G choca con otro programa y el aviso de error bloquea el buscador, asi que Alt+Space parece no andar.
+- Flow Launcher va en `ignore_rules` de komorebi: como flotante, komorebi le achica la ventana.

@@ -1,0 +1,141 @@
+# YASB - replica de la barra de Omarchy (omarchy-shell, tema catppuccin)
+# Layout como ~/.config/omarchy/shell.json:
+#   left:   menu, workspaces
+#   center: reloj "dddd HH:mm"
+#   right:  tray, audio, red, power
+watch_stylesheet: true
+watch_config: true
+debug: false
+update_check: false
+komorebi:
+  start_command: "komorebic start --whkd --masir"
+  stop_command: "komorebic stop --whkd --masir"
+  reload_command: "komorebic reload-configuration"
+
+bars:
+  omarchy-bar:
+    enabled: true
+    screens: ["**"]            # los dos monitores
+    class_name: "yasb-bar"
+    alignment:
+      position: "top"
+      align: "center"
+    blur_effect:
+      enabled: false
+    animation:
+      enabled: false
+    window_flags:
+      always_on_top: false
+      windows_app_bar: true    # reserva el espacio: komorebi no tapa la barra
+      hide_on_fullscreen: true # se oculta con juegos/videos a pantalla completa
+    dimensions:
+      width: "100%"
+      height: 30
+    padding:
+      top: 0
+      left: 0
+      bottom: 0
+      right: 0
+    widgets:
+      left: ["menu", "komorebi_workspaces"]
+      center: ["clock"]
+      right: ["systray", "volume", "network", "power_menu"]
+
+widgets:
+  menu:
+    type: "yasb.custom.CustomWidget"
+    options:
+      label: "\uf17a"
+      label_alt: "\uf17a"
+      class_name: "menu-widget"
+      callbacks:
+        on_left: "exec C:\\Users\\loren\\AppData\\Local\\FlowLauncher\\Flow.Launcher.exe"
+        on_right: "exec explorer.exe shell:AppsFolder"
+
+  # Igual que omarchy.workspaces: numeros, vacios al 50%, el activo muestra 󱓻
+  komorebi_workspaces:
+    type: "komorebi.workspaces.WorkspaceWidget"
+    options:
+      label_offline: ""
+      label_workspace_btn: "{index}"
+      label_workspace_active_btn: "\udb85\udcfb"
+      label_workspace_populated_btn: "{index}"
+      label_default_name: "{index}"
+      label_zero_index: false
+      hide_empty_workspaces: false
+      hide_if_offline: true
+
+  clock:
+    type: "yasb.clock.ClockWidget"
+    options:
+      label: "{%A %H:%M}"
+      label_alt: "{%d %B W%V %Y}"
+      locale: "es_AR"
+      update_interval: 1000
+      timezones: []
+
+  volume:
+    type: "yasb.volume.VolumeWidget"
+    options:
+      label: "<span>{icon}</span>"
+      label_alt: "<span>{icon}</span> {level}"
+      icons:
+        "muted": "\udb81\udf5f"
+        "10": "\udb81\udd7f"
+        "30": "\udb81\udd80"
+        "60": "\udb81\udd80"
+        "100": "\udb81\udd7e"
+      callbacks:
+        on_left: "toggle_volume_menu"
+        on_middle: "toggle_label"
+        on_right: "toggle_mute"
+
+  network:
+    type: "yasb.wifi.WifiWidget"
+    options:
+      label: "<span>{wifi_icon}</span>"
+      label_alt: "{wifi_name} {wifi_strength}%"
+      update_interval: 5000
+      ethernet_label: "<span>{wifi_icon}</span>"
+      ethernet_label_alt: "<span>{wifi_icon}</span> {ip_addr}"
+      ethernet_icon: "\udb80\ude00"
+      wifi_icons: [
+        "\udb82\udd2e",
+        "\udb82\udd1f",
+        "\udb82\udd22",
+        "\udb82\udd25",
+        "\udb82\udd28"
+      ]
+      callbacks:
+        on_left: "exec cmd.exe /c start ms-settings:network"
+        on_right: "toggle_label"
+
+  systray:
+    type: "yasb.systray.SystrayWidget"
+    options:
+      class_name: "systray"
+      label_collapsed: "\uf053"
+      label_expanded: "\uf054"
+      label_position: "left"
+      icon_size: 14
+      pin_click_modifier: "alt"
+      show_unpinned: false       # como Omarchy: tray compacto, se expande al click
+      show_unpinned_button: true
+      use_hook: true
+
+  power_menu:
+    type: "yasb.power_menu.PowerMenuWidget"
+    options:
+      label: "\uf011"
+      uptime: true
+      blur: false
+      blur_background: true
+      animation_duration: 120
+      button_row: 3
+      buttons:
+        lock: ["\uea75", "Bloquear"]
+        sleep: ["\u23fe", "Suspender"]
+        signout: ["\udb80\udf43", "Cerrar sesión"]
+        restart: ["\uead2", "Reiniciar"]
+        shutdown: ["\uf011", "Apagar"]
+        cancel: ["\udb81\udf3a", "Cancelar"]
