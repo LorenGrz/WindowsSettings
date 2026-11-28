@@ -1,5 +1,14 @@
 .shell powershell
 
+# --- Apps estilo Omarchy (bloques por app: deben ir justo debajo de .shell) ---
+# Alt+Enter abre la terminal, salvo en juegos (ahi Alt+Enter = pantalla completa)
+# OJO: whkd no acepta nombres de proceso con guion (ej. VALORANT-Win64-Shipping).
+# Despues de un bloque [ ] tiene que haber al menos un atajo normal.
+alt + return [
+    cs2                         : Ignore
+    Default                     : Start-Process wt
+]
+
 # Recargar configuraciones
 alt + o                 : taskkill /f /im whkd.exe; Start-Process whkd -WindowStyle hidden
 alt + shift + o         : komorebic reload-configuration
@@ -75,3 +84,11 @@ alt + shift + x         : komorebic change-layout columns
 alt + y                 : komorebic flip-layout vertical
 alt + shift + r         : komorebic retile
 alt + p                 : komorebic toggle-pause
+
+# --- Extras estilo Omarchy ---
+alt + shift + b         : Start-Process chrome
+alt + shift + e         : Start-Process explorer
+alt + shift + s         : Start-Process ms-screenclip:
+alt + f                 : komorebic toggle-maximize
+alt + shift + y         : yasbc reload
+# Alt+Space abre Flow Launcher: lo maneja el hotkey propio de Flow (no whkd)

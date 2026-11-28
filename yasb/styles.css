@@ -1,0 +1,87 @@
+/*
+ * Replica de omarchy-shell con el tema catppuccin de Omarchy
+ * (themes/catppuccin/colors.toml): barra transparente, texto monocromo.
+ */
+* {
+    font-size: 13px;
+    color: #cdd6f4;
+    font-weight: 400;
+    font-family: "JetBrainsMono NF";
+    margin: 0;
+    padding: 0;
+}
+
+/* Opaca con el background del tema catppuccin de Omarchy */
+.yasb-bar {
+    background-color: #1e1e2e;
+    border: none;
+}
+
+.widget {
+    padding: 0 7px;
+    background: transparent;
+}
+
+/* Workspaces: numeros, vacios al 50%, el activo muestra el glifo */
+.komorebi-workspaces .widget-container {
+    background: transparent;
+}
+.komorebi-workspaces .ws-btn {
+    font-size: 13px;
+    color: rgba(205, 214, 244, 0.5);
+    background: transparent;
+    border: none;
+    min-width: 20px;
+    padding: 0 3px;
+}
+.komorebi-workspaces .ws-btn.populated,
+.komorebi-workspaces .ws-btn.active {
+    color: #cdd6f4;
+}
+.komorebi-workspaces .ws-btn:hover {
+    color: #89b4fa;
+}
+
+.menu-widget .label,
+.volume-widget .label,
+.wifi-widget .label,
+.power-menu-widget .label {
+    font-size: 13px;
+}
+
+.systray {
+    background: transparent;
+    border: none;
+}
+.systray .unpinned-visibility-btn {
+    border: none;
+    background: transparent;
+    color: #cdd6f4;
+}
+
+/* Menu de apagado */
+.power-menu-popup {
+    background-color: rgba(30, 30, 46, 0.92);
+}
+.power-menu-popup .button {
+    background-color: #313244;
+    border: 1px solid #45475a;
+    min-width: 110px;
+    padding: 12px;
+    margin: 6px;
+}
+.power-menu-popup .button:hover {
+    border-color: #89b4fa;
+}
+.power-menu-popup .button .icon { font-size: 28px; color: #89b4fa; }
+
+.context-menu {
+    background-color: #1e1e2e;
+    border: 1px solid #89b4fa;
+}
+.context-menu::item {
+    padding: 6px 16px;
+}
+.context-menu::item:selected {
+    background-color: #313244;
+}
