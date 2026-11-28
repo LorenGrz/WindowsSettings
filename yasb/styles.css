@@ -56,7 +56,8 @@
    El glifo de volumen es mas ancho que su celda: config.yaml le suma un
    espacio fino ( ) dentro del <span> para que Qt no lo recorte. */
 .volume-widget .icon,
-.wifi-widget .icon {
+.wifi-widget .icon,
+.power-menu-widget .label {
     font-size: 16px;
 }
 

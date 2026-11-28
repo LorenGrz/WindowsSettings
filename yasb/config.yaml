@@ -126,7 +126,7 @@ widgets:
   power_menu:
     type: "yasb.power_menu.PowerMenuWidget"
     options:
-      label: "\uf011"
+      label: "\udb81\udc25"
       uptime: true
       blur: false
       blur_background: true
