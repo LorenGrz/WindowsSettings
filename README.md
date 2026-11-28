@@ -11,6 +11,7 @@ Mi setup de Windows 11 estilo [Omarchy](https://github.com/LorenGrz/OmarchySetti
 | omarchy-shell bar | YASB | `yasb/config.yaml`, `yasb/styles.css` |
 | Walker | Flow Launcher | (config propia de Flow) |
 | Focus follows mouse | masir | — |
+| Apps nuevas en el monitor actual | script propio | `scripts/open-on-cursor-monitor.ps1` |
 
 ## Requisitos
 
@@ -33,7 +34,7 @@ yasbc start
 yasbc enable-autostart
 ```
 
-Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup".
+Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup". Ademas, acceso directo en `shell:startup` a `powershell -WindowStyle Hidden -File scriptsopen-on-cursor-monitor.ps1`.
 
 ## Look and feel (igual que Omarchy)
 
@@ -81,3 +82,4 @@ komorebi ignora todo lo que corre desde `steamapps\common`, `Epic Games\` y `Rio
 - Si quedan huecos arriba/abajo despues de usar komorebi-bar: `komorebic monitor-work-area-offset <n> 0 0 0 0`.
 - Flow Launcher: desactivar "Dialog Jump" (`EnableDialogJump: false`). Su atajo Alt+G choca con otro programa y el aviso de error bloquea el buscador, asi que Alt+Space parece no andar.
 - Flow Launcher va en `ignore_rules` de komorebi: como flotante, komorebi le achica la ventana.
+- Las ventanas nuevas se abren donde Windows las crea (ultima posicion o monitor principal), no donde estas. `scripts/open-on-cursor-monitor.ps1` escucha los eventos de komorebi (`subscribe-pipe`) y mueve cada ventana nueva al monitor del mouse.
