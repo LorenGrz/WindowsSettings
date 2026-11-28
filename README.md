@@ -34,7 +34,7 @@ yasbc start
 yasbc enable-autostart
 ```
 
-Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup". Ademas, acceso directo en `shell:startup` a `powershell -WindowStyle Hidden -File scriptsopen-on-cursor-monitor.ps1`.
+Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup". Ademas, acceso directo en `shell:startup` a `powershell -WindowStyle Hidden -File scripts/open-on-cursor-monitor.ps1`.
 
 ## Look and feel (igual que Omarchy)
 
