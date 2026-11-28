@@ -83,3 +83,4 @@ komorebi ignora todo lo que corre desde `steamapps\common`, `Epic Games\` y `Rio
 - Flow Launcher: desactivar "Dialog Jump" (`EnableDialogJump: false`). Su atajo Alt+G choca con otro programa y el aviso de error bloquea el buscador, asi que Alt+Space parece no andar.
 - Flow Launcher va en `ignore_rules` de komorebi: como flotante, komorebi le achica la ventana.
 - Las ventanas nuevas se abren donde Windows las crea (ultima posicion o monitor principal), no donde estas. `scripts/open-on-cursor-monitor.ps1` escucha los eventos de komorebi (`subscribe-pipe`) y mueve cada ventana nueva al monitor del mouse.
+- Con masir (foco sigue al mouse), cambiar de monitor con el teclado hacia un workspace vacio dejaba el cursor en el otro monitor y masir devolvia el foco ahi (Alt+2 cambiaba el workspace del monitor equivocado). Fix: `mouse_follows_focus: true` y el mismo script centra el cursor en el monitor enfocado cuando no hay ventana.
