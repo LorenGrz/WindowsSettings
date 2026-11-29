@@ -17,7 +17,7 @@
     border: none;
 }
 
-/* Margen en los extremos: sin esto el icono de apagado queda pegado/cortado contra el borde */
+/* Margen en los extremos para que nada quede pegado al borde de la pantalla */
 .container-left { padding-left: 6px; }
 .container-right { padding-right: 6px; }
 
@@ -76,22 +76,6 @@
     background: transparent;
     color: #cdd6f4;
 }
-
-/* Menu de apagado */
-.power-menu-popup {
-    background-color: rgba(30, 30, 46, 0.92);
-}
-.power-menu-popup .button {
-    background-color: #313244;
-    border: 1px solid #45475a;
-    min-width: 110px;
-    padding: 12px;
-    margin: 6px;
-}
-.power-menu-popup .button:hover {
-    border-color: #89b4fa;
-}
-.power-menu-popup .button .icon { font-size: 28px; color: #89b4fa; }
 
 .context-menu {
     background-color: #1e1e2e;
