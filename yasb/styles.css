@@ -46,25 +46,8 @@
     color: #89b4fa;
 }
 
-.menu-widget .label,
-.volume-widget .label,
-.wifi-widget .label,
-.power-menu-widget .label {
+.menu-widget .label {
     font-size: 13px;
-}
-/* Iconos de volumen y red un poco mas grandes (a 13px se ven chicos).
-   El glifo de volumen es mas ancho que su celda: config.yaml le suma un
-   espacio fino ( ) dentro del <span> para que Qt no lo recorte. */
-.volume-widget .icon,
-.wifi-widget .icon {
-    font-size: 16px;
-}
-/* Tamanos ajustados midiendo pixeles: todos los iconos quedan de ~13px de alto */
-.power-menu-widget .label {
-    font-size: 18px;
-}
-.systray .unpinned-visibility-btn {
-    font-size: 16px;
 }
 
 .systray {
