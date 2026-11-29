@@ -49,7 +49,7 @@ Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.e
     "style": { "movement": "EaseOutQuint", "workspace": [0.05, 0.9, 0.1, 1.05] }
   }
   ```
-- Barra: menu + workspaces | reloj `dddd HH:mm` | tray, audio, red, power. Workspaces vacios al 50%, el activo muestra `󱓻`. Fondo opaco `#1e1e2e`.
+- Barra: menu + workspaces | reloj `dddd HH:mm` | solo la flecha de la bandeja (apps en segundo plano). Workspaces vacios al 50%, el activo muestra `󱓻`. Fondo opaco `#1e1e2e`.
 
 ## Atajos principales
 

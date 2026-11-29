@@ -2,7 +2,7 @@
 # Layout como ~/.config/omarchy/shell.json:
 #   left:   menu, workspaces
 #   center: reloj "dddd HH:mm"
-#   right:  tray, audio, red, power
+#   right:  tray (solo la flecha para ver las apps)
 watch_stylesheet: true
 watch_config: true
 debug: false
@@ -39,7 +39,7 @@ bars:
     widgets:
       left: ["menu", "komorebi_workspaces"]
       center: ["clock"]
-      right: ["systray", "volume", "network", "power_menu"]
+      right: ["systray"]
 
 widgets:
   menu:
@@ -74,42 +74,6 @@ widgets:
       update_interval: 1000
       timezones: []
 
-  volume:
-    type: "yasb.volume.VolumeWidget"
-    options:
-      label: "<span>{icon} </span>"
-      label_alt: "<span>{icon} </span> {level}"
-      icons:
-        "muted": "\uf6a9"
-        "10": "\uf026"
-        "30": "\uf027"
-        "60": "\uf027"
-        "100": "\uf028"
-      callbacks:
-        on_left: "toggle_volume_menu"
-        on_middle: "toggle_label"
-        on_right: "toggle_mute"
-
-  network:
-    type: "yasb.wifi.WifiWidget"
-    options:
-      label: "<span>{wifi_icon}</span>"
-      label_alt: "{wifi_name} {wifi_strength}%"
-      update_interval: 5000
-      ethernet_label: "<span>{wifi_icon}</span>"
-      ethernet_label_alt: "<span>{wifi_icon}</span> {ip_addr}"
-      ethernet_icon: "\udb80\ude00"
-      wifi_icons: [
-        "\udb82\udd2e",
-        "\udb82\udd1f",
-        "\udb82\udd22",
-        "\udb82\udd25",
-        "\udb82\udd28"
-      ]
-      callbacks:
-        on_left: "exec cmd.exe /c start ms-settings:network"
-        on_right: "toggle_label"
-
   systray:
     type: "yasb.systray.SystrayWidget"
     options:
@@ -123,19 +87,3 @@ widgets:
       show_unpinned_button: true
       use_hook: true
 
-  power_menu:
-    type: "yasb.power_menu.PowerMenuWidget"
-    options:
-      label: "\udb81\udc25"
-      uptime: true
-      blur: false
-      blur_background: true
-      animation_duration: 120
-      button_row: 3
-      buttons:
-        lock: ["\uea75", "Bloquear"]
-        sleep: ["\u23fe", "Suspender"]
-        signout: ["\udb80\udf43", "Cerrar sesión"]
-        restart: ["\uead2", "Reiniciar"]
-        shutdown: ["\uf011", "Apagar"]
-        cancel: ["\udb81\udf3a", "Cancelar"]
