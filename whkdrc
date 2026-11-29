@@ -17,7 +17,7 @@ alt + i                 : komorebic toggle-shortcuts
 # Ventana activa
 alt + w                 : komorebic close
 alt + m                 : komorebic minimize
-alt + shift + m         : if (Get-Process masir -ErrorAction SilentlyContinue) { Stop-Process -Name masir -Force } else { Start-Process 'C:\Program Files\masir\bin\masir.exe' -WindowStyle Hidden }
+alt + shift + n         : if (Get-Process masir -ErrorAction SilentlyContinue) { Stop-Process -Name masir -Force } else { Start-Process 'C:\Program Files\masir\bin\masir.exe' -WindowStyle Hidden }
 alt + t                 : komorebic toggle-float
 alt + shift + f         : komorebic toggle-monocle
 alt + shift + return    : komorebic promote
