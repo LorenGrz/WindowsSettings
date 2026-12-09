@@ -53,10 +53,10 @@
   ],
 
   "layered_applications": [
-    { "kind": "Exe", "id": "Claude.exe", "matching_strategy": "Equals" }
+    { "kind": "Exe", "id": "claude.exe", "matching_strategy": "Equals" }
   ],
   "manage_rules": [
-    { "kind": "Exe", "id": "Claude.exe", "matching_strategy": "Equals" }
+    { "kind": "Exe", "id": "claude.exe", "matching_strategy": "Equals" }
   ],
 
   "floating_applications": [
