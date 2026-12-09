@@ -86,7 +86,6 @@ alt + shift + r         : komorebic retile
 alt + p                 : komorebic toggle-pause
 
 # --- Extras estilo Omarchy ---
-alt + shift + b         : Start-Process chrome
 alt + shift + e         : Start-Process explorer
 alt + shift + s         : Start-Process ms-screenclip:
 alt + f                 : komorebic toggle-maximize
