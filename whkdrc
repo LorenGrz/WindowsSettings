@@ -91,6 +91,8 @@ win + shift + w         : Start-Process whatsapp:
 win + shift + k         : Start-Process slack:
 win + shift + e         : Start-Process explorer
 win + shift + s         : Start-Process ms-screenclip:
+# Abre mis apps de siempre, cada una en su monitor y workspace (lista en el script)
+win + shift + h         : powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$env:USERPROFILE\projects\WindowsSettings\scripts\open-layout.ps1"
 # Buscador: Windows reserva Win+Space y Flow no puede registrarlo, asi que lo toma whkd.
 # Lanzar Flow con una instancia ya abierta le muestra la ventana.
 # El hotkey propio de Flow queda en Ctrl+Alt+Shift+Space (sin uso) para que no tire error.

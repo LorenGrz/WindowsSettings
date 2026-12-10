@@ -1,0 +1,115 @@
+<#
+  Win+Shift+H: abre mis apps de siempre, cada una en su monitor y workspace.
+
+  Si una app ya esta abierta no abre otra: la lleva a su lugar. Sin el Samsung,
+  sus apps van a la notebook, al mismo numero de workspace. Si komorebi no
+  responde, no hace nada.
+
+  La lista es fija: si cambia el setup, se edita $layout.
+  -SelfTest corre los asserts de busqueda de ventana y de monitor.
+#>
+param([switch]$SelfTest)
+
+$ErrorActionPreference = 'Continue'
+
+$notebook = 'BOE0B14'
+$samsung = 'SAM7705'
+
+# Workspace en base 0 (el 0 es el "1" de la barra). Match: exe exacto o texto que contiene el titulo.
+$layout = @(
+  @{ Device = $notebook; Workspace = 0; Exe = 'Slack.exe';          Launch = { Start-Process slack: } }
+  @{ Device = $notebook; Workspace = 1; Exe = 'WhatsApp.Root.exe';  Launch = { Start-Process whatsapp: } }
+  @{ Device = $notebook; Workspace = 2; Exe = 'Spotify.exe';        Launch = { Start-Process spotify: } }
+  @{ Device = $samsung;  Workspace = 0; Title = 'Jira';
+     Launch = { Start-Process chrome '--new-window https://reinoceramicos.atlassian.net/jira/software/projects/CX/boards/402/backlog' } }
+  @{ Device = $samsung;  Workspace = 1; Title = 'cx-reino-backend';
+     Launch = { Start-Process chrome '--new-window https://github.com/reinoceramicos/cx-reino-backend/pulls' } }
+  @{ Device = $samsung;  Workspace = 1; Title = 'cx-reino-frontend';
+     Launch = { Start-Process chrome '--new-window https://github.com/reinoceramicos/cx-reino-frontend/pulls' } }
+  @{ Device = $samsung;  Workspace = 2; Exe = 'Orca.exe';
+     Launch = { Start-Process "$env:LOCALAPPDATA\Programs\orca\Orca.exe" } }
+  @{ Device = $samsung;  Workspace = 3; Exe = 'Docker Desktop.exe';
+     Launch = { Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe" } }
+)
+
+function Get-State {
+  $json = komorebic state 2>$null
+  if ($LASTEXITCODE -ne 0 -or -not $json) { return $null }
+  try { return ($json | Out-String | ConvertFrom-Json) } catch { return $null }
+}
+
+# Todas las ventanas gestionadas, en cualquier monitor y workspace
+function Get-StateWindows($state) {
+  foreach ($m in $state.monitors.elements) {
+    foreach ($ws in $m.workspaces.elements) {
+      foreach ($c in $ws.containers.elements) { foreach ($w in $c.windows.elements) { $w } }
+      foreach ($w in $ws.floating_windows.elements) { $w }
+      if ($ws.monocle_container) { foreach ($w in $ws.monocle_container.windows.elements) { $w } }
+      if ($ws.maximized_window) { $ws.maximized_window }
+    }
+  }
+}
+
+function Find-Window($windows, $entry) {
+  foreach ($w in $windows) {
+    if ($entry.Exe -and $w.exe -eq $entry.Exe) { return $w }
+    if ($entry.Title -and $w.title -and $w.title.Contains($entry.Title)) { return $w }
+  }
+  return $null
+}
+
+# Indice de komorebi del monitor de la entrada; si no esta conectado, la notebook
+function Get-MonitorIndex($state, [string]$device) {
+  $fallback = 0
+  $i = 0
+  foreach ($m in $state.monitors.elements) {
+    if ($m.device -eq $device) { return $i }
+    if ($m.device -eq $notebook) { $fallback = $i }
+    $i++
+  }
+  return $fallback
+}
+
+if ($SelfTest) {
+  $windows = @(
+    [pscustomobject]@{ exe = 'chrome.exe'; title = 'Pull requests · reinoceramicos/cx-reino-backend - Google Chrome' },
+    [pscustomobject]@{ exe = 'Slack.exe'; title = 'jacqui (DM) - Slack' })
+  if ((Find-Window $windows @{ Exe = 'Slack.exe' }).exe -ne 'Slack.exe') { throw 'no encontro por exe' }
+  if (-not (Find-Window $windows @{ Title = 'cx-reino-backend' })) { throw 'no encontro por titulo' }
+  if (Find-Window $windows @{ Title = 'cx-reino-frontend' }) { throw 'encontro una ventana que no existe' }
+  $both = [pscustomobject]@{ monitors = @{ elements = @(@{ device = $notebook }, @{ device = $samsung }) } }
+  $only = [pscustomobject]@{ monitors = @{ elements = @(@{ device = $notebook }) } }
+  if ((Get-MonitorIndex $both $samsung) -ne 1) { throw 'monitor del Samsung mal' }
+  if ((Get-MonitorIndex $only $samsung) -ne 0) { throw 'sin Samsung no cae en la notebook' }
+  Write-Host 'SelfTest OK'
+  exit 0
+}
+
+$state = Get-State
+if (-not $state) { exit 0 }
+
+$windows = @(Get-StateWindows $state)
+foreach ($entry in $layout) {
+  if (-not (Find-Window $windows $entry)) { & $entry.Launch }
+}
+
+# Esperar a que komorebi tome las que se abrieron (hasta 30 s)
+for ($i = 0; $i -lt 30; $i++) {
+  $state = Get-State
+  $windows = @(Get-StateWindows $state)
+  if (-not ($layout | Where-Object { -not (Find-Window $windows $_) })) { break }
+  Start-Sleep -Seconds 1
+}
+Start-Sleep -Seconds 2   # que los titulos de Chrome terminen de cargar
+$state = Get-State
+$windows = @(Get-StateWindows $state)
+
+# Igual que la restauracion de fix-stale-monitors.ps1: reglas temporales por titulo exacto
+foreach ($entry in $layout) {
+  $w = Find-Window $windows $entry
+  if (-not $w) { continue }   # no aparecio a tiempo: queda donde la puso komorebi
+  komorebic workspace-rule title $w.title (Get-MonitorIndex $state $entry.Device) $entry.Workspace *>$null
+}
+komorebic enforce-workspace-rules *>$null
+# komorebi.json no define reglas propias: borrar todas solo borra las temporales
+komorebic clear-all-workspace-rules *>$null
