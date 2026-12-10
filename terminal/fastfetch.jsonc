@@ -1,0 +1,63 @@
+// fastfetch de pokefetch: la columna de la derecha (el pokemon lo pone pokefetch.ps1 con --logo).
+// Iconos de Nerd Font (JetBrainsMono NF). Se instala en ~/.config/fastfetch/config.jsonc.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "none"
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "magenta",
+      "title": "cyan"
+    },
+    "key": {
+      "width": 13
+    },
+    "size": {
+      "binaryPrefix": "si"
+    }
+  },
+  "modules": [
+    {
+      "type": "os",
+      "key": " OS",
+      "format": "{pretty-name} {arch}"
+    },
+    {
+      "type": "shell",
+      "key": " Shell"
+    },
+    {
+      "type": "terminal",
+      "key": " Terminal"
+    },
+    {
+      "type": "wm",
+      "key": " WM"
+    },
+    {
+      "type": "cpu",
+      "key": " CPU"
+    },
+    {
+      "type": "memory",
+      "key": " RAM"
+    },
+    {
+      "type": "uptime",
+      "key": "󰅐 Uptime"
+    },
+    {
+      "type": "command",
+      "key": "󰐝 Pokémon",
+      "keyColor": "yellow",
+      "text": "echo %POKEFETCH_NAME%"
+    },
+    "break",
+    {
+      "type": "colors",
+      "symbol": "circle"
+    }
+  ]
+}

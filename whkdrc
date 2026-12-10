@@ -34,15 +34,11 @@ alt + l                 : komorebic focus right
 alt + oem_4             : komorebic cycle-focus previous
 alt + oem_6             : komorebic cycle-focus next
 
-# Mover ventanas dentro del layout
+# Mover ventanas dentro del layout (solo flechas: Alt+Shift+letras queda para abrir apps)
 alt + shift + left      : komorebic move left
 alt + shift + down      : komorebic move down
 alt + shift + up        : komorebic move up
 alt + shift + right     : komorebic move right
-alt + shift + h         : komorebic move left
-alt + shift + j         : komorebic move down
-alt + shift + k         : komorebic move up
-alt + shift + l         : komorebic move right
 
 # Redimensionar: izquierda/derecha = ancho, arriba/abajo = alto
 alt + ctrl + left       : komorebic resize-axis horizontal decrease
@@ -86,6 +82,13 @@ alt + shift + r         : komorebic retile
 alt + p                 : komorebic toggle-pause
 
 # --- Extras estilo Omarchy ---
+# Apps: B = Chrome, D = Docker Desktop, M = Spotify, W = WhatsApp, K = Slack
+# (Spotify, WhatsApp y Slack son apps de la Store: se abren por su protocolo)
+alt + shift + b         : Start-Process chrome
+alt + shift + d         : Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
+alt + shift + m         : Start-Process spotify:
+alt + shift + w         : Start-Process whatsapp:
+alt + shift + k         : Start-Process slack:
 alt + shift + e         : Start-Process explorer
 alt + shift + s         : Start-Process ms-screenclip:
 alt + f                 : komorebic toggle-maximize
