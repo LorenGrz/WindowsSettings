@@ -12,6 +12,7 @@ Mi setup de Windows 11 estilo [Omarchy](https://github.com/LorenGrz/OmarchySetti
 | Walker | Flow Launcher | `whkdrc` (`Win + Space`) + config propia de Flow |
 | Focus follows mouse | masir | — |
 | Apps nuevas en el monitor actual | script propio | `scripts/open-on-cursor-monitor.ps1` |
+| komorebi al dia al enchufar el HDMI | script propio | `scripts/fix-stale-monitors.ps1` |
 | pokefetch (pokémon + fastfetch) | port a PowerShell | `terminal/` |
 
 ## Requisitos
@@ -36,7 +37,7 @@ yasbc start
 yasbc enable-autostart
 ```
 
-Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup" (sin acceso directo propio en `shell:startup`: duplica la entrada en apps de inicio). Ademas, acceso directo en `shell:startup` a `powershell -WindowStyle Hidden -File scripts/open-on-cursor-monitor.ps1`.
+Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup" (sin acceso directo propio en `shell:startup`: duplica la entrada en apps de inicio). Ademas, acceso directo en `shell:startup` a `powershell -WindowStyle Hidden -File scripts/open-on-cursor-monitor.ps1` y otro igual a `scripts/fix-stale-monitors.ps1`: si komorebi queda con los monitores desfasados de Windows (pasa a veces al enchufar el HDMI y Win+flechas deja de cruzar de monitor), lo reinicia y devuelve cada ventana a su workspace.
 
 ## Look and feel (igual que Omarchy)
 
