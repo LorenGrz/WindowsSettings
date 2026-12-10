@@ -12,6 +12,7 @@
     3. Ajustes de personalizacion (modo oscuro, extensiones, menu contextual clasico, etc.).
     4. Instala komorebi, whkd, masir, YASB, Flow Launcher, Git, Claude Code, la fuente y clona tu repo WindowsSettings.
     5. Fondo de escritorio y pantalla de bloqueo en negro.
+    6. Arranca komorebi + whkd + masir, YASB y Flow Launcher (sin elevar) y deja todo en el inicio.
 
   Conserva: Store, Terminal, Recortes (Alt+Shift+S), Calculadora, Fotos, Bloc de notas, Edge, Xbox/Game Bar.
 #>
@@ -212,6 +213,23 @@ Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'DisableAcrylicBackgr
 # ---------------------------------------------------------------- Fin
 Step 'Reiniciando el Explorador'
 Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 3
+if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep -Seconds 3 }
+
+Step 'Arrancando komorebi, whkd, masir y YASB'
+# Este script corre como Administrador; si komorebi arrancara elevado no podria manejar bien
+# las ventanas normales. Abrir los accesos directos a traves de explorer.exe los lanza sin elevar.
+komorebic stop --whkd --masir 2>$null | Out-Null
+Start-Process explorer.exe -ArgumentList "`"$(Join-Path $startup 'komorebi.lnk')`""
+Start-Process explorer.exe -ArgumentList "`"$(Join-Path $startup 'open-on-cursor-monitor.lnk')`""
+$yasb = Get-ChildItem "$env:ProgramFiles\YASB", "$env:LOCALAPPDATA\Programs\YASB" -Filter yasb.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($yasb) { Start-Process explorer.exe -ArgumentList "`"$($yasb.FullName)`"" } else { Write-Warning 'No encontre yasb.exe: abrilo a mano o corre "yasbc start".' }
+$flow = Join-Path $env:LOCALAPPDATA 'FlowLauncher\Flow.Launcher.exe'
+if (Test-Path $flow) { Start-Process explorer.exe -ArgumentList "`"$flow`"" }
+Start-Sleep -Seconds 8
+if (Get-Process komorebi -ErrorAction SilentlyContinue) { Write-Host '  komorebi corriendo' -ForegroundColor Green }
+else { Write-Warning 'komorebi no arranco. Proba a mano (sin admin): komorebic start --whkd --masir' }
+if (-not (Get-Process whkd -ErrorAction SilentlyContinue)) { Write-Warning 'whkd no arranco: los atajos Alt+... no van a funcionar.' }
 Stop-Transcript | Out-Null
 Write-Host "`nListo. Log: $log" -ForegroundColor Green
 Write-Host 'Reinicia la PC para que todo quede aplicado (pantalla de bloqueo, politicas, autoarranque).' -ForegroundColor Yellow
