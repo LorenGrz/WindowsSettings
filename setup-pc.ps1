@@ -10,7 +10,7 @@
     1. Crea un punto de restauracion.
     2. Quita apps preinstaladas (bloat) y desactiva telemetria, anuncios, Bing, Copilot, Widgets, Recall.
     3. Ajustes de personalizacion (modo oscuro, extensiones, menu contextual clasico, etc.).
-    4. Instala komorebi, whkd, masir, YASB, Flow Launcher, Git, la fuente y clona tu repo WindowsSettings.
+    4. Instala komorebi, whkd, masir, YASB, Flow Launcher, Git, Claude Code, la fuente y clona tu repo WindowsSettings.
     5. Fondo de escritorio y pantalla de bloqueo en negro.
 
   Conserva: Store, Terminal, Recortes (Alt+Shift+S), Calculadora, Fotos, Bloc de notas, Edge, Xbox/Game Bar.
@@ -147,6 +147,11 @@ foreach ($id in $pkgs) {
   Write-Host "  + $id"
   winget install --exact --id $id --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
 }
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+
+Step 'Instalando Claude Code'
+# Instalador oficial nativo (queda en %USERPROFILE%\.local\bin y agrega 'claude' al PATH del usuario)
+Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 
 Step 'Clonando LorenGrz/WindowsSettings'
