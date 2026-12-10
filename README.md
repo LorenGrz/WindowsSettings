@@ -13,6 +13,7 @@ Mi setup de Windows 11 estilo [Omarchy](https://github.com/LorenGrz/OmarchySetti
 | Focus follows mouse | masir | — |
 | Apps nuevas en el monitor actual | script propio | `scripts/open-on-cursor-monitor.ps1` |
 | komorebi al dia al enchufar el HDMI | script propio | `scripts/fix-stale-monitors.ps1` |
+| Abrir mis apps en su lugar (`Win + Shift + H`) | script propio | `scripts/open-layout.ps1` |
 | pokefetch (pokémon + fastfetch) | port a PowerShell | `terminal/` |
 
 ## Requisitos
@@ -72,6 +73,7 @@ Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.e
 | `Win + F` / `Win + Shift + F` | Maximizar / monocle |
 | `Win + Shift + B` / `D` / `M` / `W` / `K` / `O` | Chrome / Docker Desktop / Spotify / WhatsApp / Slack / Orca |
 | `Win + Shift + E` / `S` | Explorador / captura |
+| `Win + Shift + H` | Abrir Slack, WhatsApp, Spotify, Chrome (Jira y PRs de CX), Orca y Docker, cada una en su monitor y workspace (si ya esta abierta, la lleva a su lugar) |
 | `Win + Shift + R` / `Win + O` | Recargar komorebi / whkd |
 | `Win + Shift + T` | Reacomodar ventanas (retile) |
 | `Win + Shift + Y` | Recargar YASB |
