@@ -11,7 +11,7 @@ alt + return [
 
 # Recargar configuraciones
 alt + o                 : taskkill /f /im whkd.exe; Start-Process whkd -WindowStyle hidden
-alt + shift + o         : komorebic reload-configuration
+alt + shift + r         : komorebic reload-configuration
 alt + i                 : komorebic toggle-shortcuts
 
 # Ventana activa
@@ -78,12 +78,13 @@ alt + shift + 5         : komorebic move-to-workspace 4
 alt + x                 : komorebic flip-layout horizontal
 alt + shift + x         : komorebic change-layout columns
 alt + y                 : komorebic flip-layout vertical
-alt + shift + r         : komorebic retile
+alt + shift + t         : komorebic retile
 alt + p                 : komorebic toggle-pause
 
 # --- Extras estilo Omarchy ---
-# Apps: B = Chrome, D = Docker Desktop, M = Spotify, W = WhatsApp, K = Slack
+# Apps: B = Chrome, D = Docker Desktop, M = Spotify, W = WhatsApp, K = Slack, O = Orca
 # (Spotify, WhatsApp y Slack son apps de la Store: se abren por su protocolo)
+alt + shift + o         : Start-Process "$env:LOCALAPPDATA\Programs\orca\Orca.exe"
 alt + shift + b         : Start-Process chrome
 alt + shift + d         : Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
 alt + shift + m         : Start-Process spotify:

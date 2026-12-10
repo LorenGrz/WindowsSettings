@@ -68,9 +68,10 @@ Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.e
 | `Alt + Shift + ,` / `.` | Mover ventana al otro monitor |
 | `Alt + T` | Flotar ventana |
 | `Alt + F` / `Alt + Shift + F` | Maximizar / monocle |
-| `Alt + Shift + B` / `D` / `M` / `W` / `K` | Chrome / Docker Desktop / Spotify / WhatsApp / Slack |
+| `Alt + Shift + B` / `D` / `M` / `W` / `K` / `O` | Chrome / Docker Desktop / Spotify / WhatsApp / Slack / Orca |
 | `Alt + Shift + E` / `S` | Explorador / captura |
-| `Alt + Shift + O` / `Alt + O` | Recargar komorebi / whkd |
+| `Alt + Shift + R` / `Alt + O` | Recargar komorebi / whkd |
+| `Alt + Shift + T` | Reacomodar ventanas (retile) |
 | `Alt + Shift + Y` | Recargar YASB |
 | `Alt + P` | Pausar komorebi |
 

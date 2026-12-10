@@ -55,8 +55,38 @@ if (Test-Path "$art\small\regular") {
   $env:POKEFETCH_NAME = $pretty
 }
 
-if ($logo) {
-  & $ff --logo $logo --logo-type file-raw --logo-padding-top 1 --logo-padding-right 3
-} elseif ($cols -ge $InfoW) {
-  & $ff --logo none
+# Recorta una linea a $max columnas visibles con "…" al final, asi la terminal no la parte y no corre el arte.
+# Entiende los codigos de color y el salto de columna (ESC[nG) que usa fastfetch para la columna de info.
+# Los iconos de Nerd Font (pares surrogate) cuentan 1 columna.
+$tokenRe = [regex]'\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\a]*\a|[\uD800-\uDBFF][\uDC00-\uDFFF]|.'
+function Limit-Line([string]$line, [int]$max) {
+  $tokens = $tokenRe.Matches($line)
+  $col = 0; $over = $false
+  foreach ($t in $tokens) {
+    $v = $t.Value
+    if ($v -match '^\x1b\[(\d*)G$') { $col = [Math]::Max([int]('0' + $Matches[1]), 1) - 1; continue }
+    if ($v[0] -eq [char]27) { continue }
+    $col++; if ($col -gt $max) { $over = $true; break }
+  }
+  if (-not $over) { return $line }
+  $sb = [Text.StringBuilder]::new(); $col = 0
+  foreach ($t in $tokens) {
+    $v = $t.Value
+    if ($v -match '^\x1b\[(\d*)G$') { $col = [Math]::Max([int]('0' + $Matches[1]), 1) - 1; [void]$sb.Append($v); continue }
+    if ($v[0] -eq [char]27) { [void]$sb.Append($v); continue }
+    if ($col + 1 -gt $max - 1) { [void]$sb.Append([char]0x2026); break }
+    [void]$sb.Append($v); $col++
+  }
+  $sb.Append([string][char]27 + '[0m').ToString()   # PowerShell 5.1 no tiene `e
+}
+
+$ffArgs = if ($logo) {
+  @('--logo', $logo, '--logo-type', 'file-raw', '--logo-padding-top', '1', '--logo-padding-right', '3')
+} elseif ($cols -ge $InfoW) { @('--logo', 'none') }
+if ($ffArgs) {
+  # --pipe false: fastfetch escribe a un pipe (lo capturamos para recortar) pero tiene que seguir mandando colores.
+  $prevEnc = [Console]::OutputEncoding
+  [Console]::OutputEncoding = [Text.Encoding]::UTF8
+  try { $out = & $ff --pipe false @ffArgs } finally { [Console]::OutputEncoding = $prevEnc }
+  foreach ($l in $out) { Limit-Line $l ($cols - 1) }
 }
