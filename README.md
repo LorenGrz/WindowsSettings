@@ -12,6 +12,7 @@ Mi setup de Windows 11 estilo [Omarchy](https://github.com/LorenGrz/OmarchySetti
 | Walker | Flow Launcher | (config propia de Flow) |
 | Focus follows mouse | masir | — |
 | Apps nuevas en el monitor actual | script propio | `scripts/open-on-cursor-monitor.ps1` |
+| pokefetch (pokémon + fastfetch) | port a PowerShell | `terminal/` |
 
 ## Requisitos
 
@@ -21,6 +22,7 @@ winget install --exact --id LGUG2Z.whkd
 winget install --exact --id LGUG2Z.masir
 winget install --exact --id AmN.yasb
 winget install --exact --id Flow-Launcher.Flow-Launcher
+winget install --exact --id Fastfetch-cli.Fastfetch
 ```
 
 Fuente: JetBrainsMono Nerd Font (familia `JetBrainsMono NF`).
@@ -59,17 +61,27 @@ Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.e
 | `Alt + Space` | Flow Launcher (hotkey propio de Flow) |
 | `Alt + W` | Cerrar ventana |
 | `Alt + flechas` / `Alt + hjkl` | Enfocar ventana |
-| `Alt + Shift + flechas` / `hjkl` | Mover ventana |
+| `Alt + Shift + flechas` | Mover ventana |
 | `Alt + Ctrl + flechas` | Redimensionar |
 | `Alt + 1..5` / `Alt + Shift + 1..5` | Ir a / mover a workspace |
 | `Alt + ,` / `Alt + .` | Monitor anterior / siguiente |
 | `Alt + Shift + ,` / `.` | Mover ventana al otro monitor |
 | `Alt + T` | Flotar ventana |
 | `Alt + F` / `Alt + Shift + F` | Maximizar / monocle |
-| `Alt + Shift + B` / `E` / `S` | Chrome / Explorador / captura |
+| `Alt + Shift + B` / `D` / `M` / `W` / `K` | Chrome / Docker Desktop / Spotify / WhatsApp / Slack |
+| `Alt + Shift + E` / `S` | Explorador / captura |
 | `Alt + Shift + O` / `Alt + O` | Recargar komorebi / whkd |
 | `Alt + Shift + Y` | Recargar YASB |
 | `Alt + P` | Pausar komorebi |
+
+## Terminal: pokefetch
+
+Igual que en Omarchy: cada terminal nueva muestra un pokémon al azar (1/32 shiny) a la izquierda y fastfetch a la derecha. `pokefetch pikachu` muestra uno puntual. Si el pokémon no entra en alto o ancho junto a la info, sale solo la info.
+
+- `terminal/pokefetch.ps1` -> `~/.local/bin/pokefetch.ps1`; `terminal/fastfetch.jsonc` -> `~/.config/fastfetch/config.jsonc`.
+- `terminal/Microsoft.PowerShell_profile.ps1` -> perfil de Windows PowerShell. Corre pokefetch solo en terminales interactivas (no con `-Command`/`-File`).
+- `install.ps1` clona el arte de [pokemon-colorscripts](https://gitlab.com/phoneybadger/pokemon-colorscripts) en `~/.local/share/pokemon-colorscripts`, pone la politica de ejecucion `RemoteSigned` (CurrentUser; sin eso Windows no carga el perfil) y la fuente `JetBrainsMono NF` en Windows Terminal (los iconos son de Nerd Font).
+- La primera vez arma la lista de pokémon que entran en alto (`~/.cache/pokefetch`) y tarda unos segundos; despues es instantaneo.
 
 ## Juegos
 
