@@ -43,5 +43,39 @@ if (Test-Path $wt) {
   [IO.File]::WriteAllText($wt, ($cfg | ConvertTo-Json -Depth 32))
 }
 
+# --- Atajos con Win (Super) ---
+# Snap apagado: libera Win+flechas para komorebi (SPI_SETWINARRANGING lo aplica sin cerrar sesion)
+Set-ItemProperty 'HKCU:\Control Panel\Desktop' WindowArrangementActive '0'
+Add-Type -Namespace WindowsSettings -Name Native -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint a, uint b, System.IntPtr c, uint d);'
+[WindowsSettings.Native]::SystemParametersInfo(0x0083, 0, [IntPtr]::Zero, 3) | Out-Null
+
+# NoWinKeys apaga los atajos Win+tecla de Explorer. La clave Policies solo se escribe como administrador
+# (con la misma cuenta: un admin distinto la escribiria en su propio HKCU).
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if ($isAdmin) {
+  $policies = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer'
+  if (-not (Test-Path $policies)) { New-Item -Path $policies -Force | Out-Null }
+  New-ItemProperty -Path $policies -Name NoWinKeys -Value 1 -PropertyType DWord -Force | Out-Null
+} else {
+  Write-Warning 'NoWinKeys no aplicado: correr install.ps1 como administrador para apagar los atajos Win de Explorer'
+}
+
+# Flow Launcher: Windows reserva Win+Space y Flow no puede registrarlo, asi que lo toma whkd.
+# El atajo propio de Flow queda en uno sin uso para que no tire el aviso de error al arrancar.
+# Se cierra forzado: al cerrarse normal, Flow guarda encima la config que tiene en memoria.
+$flow = Join-Path $env:APPDATA 'FlowLauncher\Settings\Settings.json'
+if (Test-Path $flow) {
+  $flowRunning = [bool](Get-Process Flow.Launcher -ErrorAction SilentlyContinue)
+  if ($flowRunning) { Stop-Process -Name Flow.Launcher -Force; Start-Sleep -Seconds 2 }
+  Copy-Item $flow $backup -Force
+  $text = [regex]::Replace([IO.File]::ReadAllText($flow), '"Hotkey":\s*"[^"]*"', '"Hotkey": "Ctrl + Alt + Shift + Space"')
+  [IO.File]::WriteAllText($flow, $text, (New-Object Text.UTF8Encoding $false))
+  if ($flowRunning) { Start-Process (Join-Path $env:LOCALAPPDATA 'FlowLauncher\Flow.Launcher.exe') }
+}
+
+# Zona horaria: Buenos Aires
+Set-TimeZone -Id 'Argentina Standard Time'
+
 Write-Host "Configuracion instalada. Backup: $backup" -ForegroundColor Green
 Write-Host "Reiniciar: komorebic stop --whkd --masir; komorebic start --whkd --masir; yasbc reload"
+if ($isAdmin) { Write-Host "NoWinKeys aplicado: reiniciar Explorer (taskkill /f /im explorer.exe; start explorer)" }
