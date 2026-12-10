@@ -1,97 +1,97 @@
 .shell powershell
 
-# --- Apps estilo Omarchy (bloques por app: deben ir justo debajo de .shell) ---
-# Alt+Enter abre la terminal, salvo en juegos (ahi Alt+Enter = pantalla completa)
-# OJO: whkd no acepta nombres de proceso con guion (ej. VALORANT-Win64-Shipping).
-# Despues de un bloque [ ] tiene que haber al menos un atajo normal.
-alt + return [
-    cs2                         : Ignore
-    Default                     : Start-Process wt
-]
+# --- Atajos estilo Omarchy con la tecla Win (Super) ---
+# Requiere NoWinKeys=1 (HKCU\...\Policies\Explorer) y Snap desactivado.
+# Win+L sigue bloqueando la PC (Windows no deja capturarlo): por eso no hay atajos con L.
+# Backup de la version con Alt: ~/.config/backups/whkdrc.alt-2026-12-10
+
+# Terminal
+win + return            : Start-Process wt
 
 # Recargar configuraciones
-alt + o                 : taskkill /f /im whkd.exe; Start-Process whkd -WindowStyle hidden
-alt + shift + r         : komorebic reload-configuration
-alt + i                 : komorebic toggle-shortcuts
+win + o                 : taskkill /f /im whkd.exe; Start-Process whkd -WindowStyle hidden
+win + shift + r         : komorebic reload-configuration
+win + i                 : komorebic toggle-shortcuts
 
 # Ventana activa
-alt + w                 : komorebic close
-alt + m                 : komorebic minimize
-alt + shift + n         : if (Get-Process masir -ErrorAction SilentlyContinue) { Stop-Process -Name masir -Force } else { Start-Process 'C:\Program Files\masir\bin\masir.exe' -WindowStyle Hidden }
-alt + t                 : komorebic toggle-float
-alt + shift + f         : komorebic toggle-monocle
-alt + shift + return    : komorebic promote
+win + w                 : komorebic close
+win + m                 : komorebic minimize
+win + shift + n         : if (Get-Process masir -ErrorAction SilentlyContinue) { Stop-Process -Name masir -Force } else { Start-Process 'C:\Program Files\masir\bin\masir.exe' -WindowStyle Hidden }
+win + t                 : komorebic toggle-float
+win + shift + f         : komorebic toggle-monocle
+win + shift + return    : komorebic promote
 
-# Enfocar ventanas (flechas o Vim)
-alt + left              : komorebic focus left
-alt + down              : komorebic focus down
-alt + up                : komorebic focus up
-alt + right             : komorebic focus right
-alt + h                 : komorebic focus left
-alt + j                 : komorebic focus down
-alt + k                 : komorebic focus up
-alt + l                 : komorebic focus right
-alt + oem_4             : komorebic cycle-focus previous
-alt + oem_6             : komorebic cycle-focus next
+# Enfocar ventanas (solo flechas)
+win + left              : komorebic focus left
+win + down              : komorebic focus down
+win + up                : komorebic focus up
+win + right             : komorebic focus right
+win + oem_4             : komorebic cycle-focus previous
+win + oem_6             : komorebic cycle-focus next
 
-# Mover ventanas dentro del layout (solo flechas: Alt+Shift+letras queda para abrir apps)
-alt + shift + left      : komorebic move left
-alt + shift + down      : komorebic move down
-alt + shift + up        : komorebic move up
-alt + shift + right     : komorebic move right
+# Mover ventanas dentro del layout
+win + shift + left      : komorebic move left
+win + shift + down      : komorebic move down
+win + shift + up        : komorebic move up
+win + shift + right     : komorebic move right
 
 # Redimensionar: izquierda/derecha = ancho, arriba/abajo = alto
-alt + ctrl + left       : komorebic resize-axis horizontal decrease
-alt + ctrl + right      : komorebic resize-axis horizontal increase
-alt + ctrl + up         : komorebic resize-axis vertical decrease
-alt + ctrl + down       : komorebic resize-axis vertical increase
+# (pisa Win+Ctrl+flechas de escritorios virtuales de Windows)
+win + ctrl + left       : komorebic resize-axis horizontal decrease
+win + ctrl + right      : komorebic resize-axis horizontal increase
+win + ctrl + up         : komorebic resize-axis vertical decrease
+win + ctrl + down       : komorebic resize-axis vertical increase
 
-# Cambiar de monitor: Alt + , / Alt + .
-alt + oem_comma         : komorebic cycle-monitor previous
-alt + oem_period        : komorebic cycle-monitor next
+# Cambiar de monitor: Win + , / Win + .
+win + oem_comma         : komorebic cycle-monitor previous
+win + oem_period        : komorebic cycle-monitor next
 
 # Mover ventana al monitor anterior/siguiente
-alt + shift + oem_comma  : komorebic cycle-move-to-monitor previous
-alt + shift + oem_period : komorebic cycle-move-to-monitor next
+win + shift + oem_comma  : komorebic cycle-move-to-monitor previous
+win + shift + oem_period : komorebic cycle-move-to-monitor next
 
-# Apilar ventanas (Ctrl + Alt + Shift + Vim)
-ctrl + alt + shift + h  : komorebic stack left
-ctrl + alt + shift + j  : komorebic stack down
-ctrl + alt + shift + k  : komorebic stack up
-ctrl + alt + shift + l  : komorebic stack right
-ctrl + alt + shift + u  : komorebic unstack
-ctrl + alt + shift + oem_4 : komorebic cycle-stack previous
-ctrl + alt + shift + oem_6 : komorebic cycle-stack next
+# Apilar ventanas (Ctrl + Win + Shift + flechas)
+ctrl + win + shift + left  : komorebic stack left
+ctrl + win + shift + down  : komorebic stack down
+ctrl + win + shift + up    : komorebic stack up
+ctrl + win + shift + right : komorebic stack right
+ctrl + win + shift + u     : komorebic unstack
+ctrl + win + shift + oem_4 : komorebic cycle-stack previous
+ctrl + win + shift + oem_6 : komorebic cycle-stack next
 
-# Cinco workspaces locales por monitor: Alt cambia; Alt+Shift mueve la ventana
-alt + 1                 : komorebic focus-workspace 0
-alt + 2                 : komorebic focus-workspace 1
-alt + 3                 : komorebic focus-workspace 2
-alt + 4                 : komorebic focus-workspace 3
-alt + 5                 : komorebic focus-workspace 4
-alt + shift + 1         : komorebic move-to-workspace 0
-alt + shift + 2         : komorebic move-to-workspace 1
-alt + shift + 3         : komorebic move-to-workspace 2
-alt + shift + 4         : komorebic move-to-workspace 3
-alt + shift + 5         : komorebic move-to-workspace 4
+# Cinco workspaces locales por monitor: Win cambia; Win+Shift mueve la ventana
+win + 1                 : komorebic focus-workspace 0
+win + 2                 : komorebic focus-workspace 1
+win + 3                 : komorebic focus-workspace 2
+win + 4                 : komorebic focus-workspace 3
+win + 5                 : komorebic focus-workspace 4
+win + shift + 1         : komorebic move-to-workspace 0
+win + shift + 2         : komorebic move-to-workspace 1
+win + shift + 3         : komorebic move-to-workspace 2
+win + shift + 4         : komorebic move-to-workspace 3
+win + shift + 5         : komorebic move-to-workspace 4
+
 # Layout y gestor
-alt + x                 : komorebic flip-layout horizontal
-alt + shift + x         : komorebic change-layout columns
-alt + y                 : komorebic flip-layout vertical
-alt + shift + t         : komorebic retile
-alt + p                 : komorebic toggle-pause
+win + x                 : komorebic flip-layout horizontal
+win + shift + x         : komorebic change-layout columns
+win + y                 : komorebic flip-layout vertical
+win + shift + t         : komorebic retile
+win + p                 : komorebic toggle-pause
+win + f                 : komorebic toggle-maximize
+win + shift + y         : yasbc reload
 
-# --- Extras estilo Omarchy ---
-# Apps: B = Chrome, D = Docker Desktop, M = Spotify, W = WhatsApp, K = Slack, O = Orca
+# --- Apps ---
+# B = Chrome, D = Docker Desktop, M = Spotify, W = WhatsApp, K = Slack, O = Orca, E = Explorer, S = recorte
 # (Spotify, WhatsApp y Slack son apps de la Store: se abren por su protocolo)
-alt + shift + o         : Start-Process "$env:LOCALAPPDATA\Programs\orca\Orca.exe"
-alt + shift + b         : Start-Process chrome
-alt + shift + d         : Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
-alt + shift + m         : Start-Process spotify:
-alt + shift + w         : Start-Process whatsapp:
-alt + shift + k         : Start-Process slack:
-alt + shift + e         : Start-Process explorer
-alt + shift + s         : Start-Process ms-screenclip:
-alt + f                 : komorebic toggle-maximize
-alt + shift + y         : yasbc reload
-# Alt+Space abre Flow Launcher: lo maneja el hotkey propio de Flow (no whkd)
+win + shift + o         : Start-Process "$env:LOCALAPPDATA\Programs\orca\Orca.exe"
+win + shift + b         : Start-Process chrome
+win + shift + d         : Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
+win + shift + m         : Start-Process spotify:
+win + shift + w         : Start-Process whatsapp:
+win + shift + k         : Start-Process slack:
+win + shift + e         : Start-Process explorer
+win + shift + s         : Start-Process ms-screenclip:
+# Buscador: Windows reserva Win+Space y Flow no puede registrarlo, asi que lo toma whkd.
+# Lanzar Flow con una instancia ya abierta le muestra la ventana.
+# El hotkey propio de Flow queda en Ctrl+Alt+Shift+Space (sin uso) para que no tire error.
+win + space             : Start-Process "$env:LOCALAPPDATA\FlowLauncher\Flow.Launcher.exe"
