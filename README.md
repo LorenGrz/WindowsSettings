@@ -43,16 +43,7 @@ Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.e
 ## Look and feel (igual que Omarchy)
 
 - Gaps 2px, borde nativo de Windows 11 (`border_implementation: Windows`, sigue las esquinas redondeadas), acento azul `#89b4fa` (theme catppuccin de Omarchy).
-- Animacion de movimiento `EaseOutQuint` 200ms al mover/reacomodar ventanas.
-- Pendiente: slide al cambiar de workspace (como Hyprland/Mac). No existe en komorebi estable (v0.1.41); lo agrega el PR [LGUG2Z/komorebi#1750](https://github.com/LGUG2Z/komorebi/pull/1750), abierto. Cuando salga en una release, activarlo en `komorebi.json`:
-
-  ```json
-  "animation": {
-    "enabled": { "movement": true, "workspace": true },
-    "duration": { "movement": 200, "workspace": 400 },
-    "style": { "movement": "EaseOutQuint", "workspace": [0.05, 0.9, 0.1, 1.05] }
-  }
-  ```
+- Sin animaciones: `animation.enabled: false` en komorebi y en la barra YASB (las ventanas se mueven al instante).
 - Barra: menu + workspaces | reloj `dddd HH:mm` | solo la flecha de la bandeja (apps en segundo plano). Workspaces vacios al 50%, el activo muestra `󱓻`. Fondo opaco `#1e1e2e`.
 
 ## Atajos principales
