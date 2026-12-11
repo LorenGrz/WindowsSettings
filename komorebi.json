@@ -25,10 +25,7 @@
   },
 
   "animation": {
-    "enabled": true,
-    "duration": 200,
-    "style": "EaseOutQuint",
-    "fps": 60
+    "enabled": false
   },
 
   "monitors": [
