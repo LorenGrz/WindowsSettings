@@ -59,7 +59,7 @@ ctrl + win + shift + u     : komorebic unstack
 ctrl + win + shift + oem_4 : komorebic cycle-stack previous
 ctrl + win + shift + oem_6 : komorebic cycle-stack next
 
-# Diez workspaces locales por monitor (Win+0 = el 10): Win cambia; Win+Shift mueve la ventana
+# Diez workspaces locales por monitor (el decimo se llama 0, como la tecla): Win cambia; Win+Shift mueve la ventana
 win + 1                 : komorebic focus-workspace 0
 win + 2                 : komorebic focus-workspace 1
 win + 3                 : komorebic focus-workspace 2
