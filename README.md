@@ -57,7 +57,7 @@ Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.e
 | `Win + Shift + flechas` | Mover ventana |
 | `Win + Ctrl + flechas` | Redimensionar (pisa el cambio de escritorio virtual) |
 | `Ctrl + Win + Shift + flechas` / `U` | Apilar / desapilar |
-| `Win + 1..5` / `Win + Shift + 1..5` | Ir a / mover a workspace |
+| `Win + 1..9, 0` / `Win + Shift + 1..9, 0` | Ir a / mover a workspace (10 por monitor, del 1 al 9 y el 0) |
 | `Win + ,` / `Win + .` | Monitor anterior / siguiente |
 | `Win + Shift + ,` / `.` | Mover ventana al otro monitor |
 | `Win + T` | Flotar ventana |

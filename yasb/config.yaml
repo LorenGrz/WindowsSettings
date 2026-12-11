@@ -52,14 +52,14 @@ widgets:
         on_left: "exec C:\\Users\\loren\\AppData\\Local\\FlowLauncher\\Flow.Launcher.exe"
         on_right: "exec explorer.exe shell:AppsFolder"
 
-  # Igual que omarchy.workspaces: numeros, vacios al 50%, el activo muestra 󱓻
+  # Igual que omarchy.workspaces: numeros 1..9, 0 (el nombre del workspace en komorebi), vacios al 50%, el activo muestra 󱓻
   komorebi_workspaces:
     type: "komorebi.workspaces.WorkspaceWidget"
     options:
       label_offline: ""
-      label_workspace_btn: "{index}"
+      label_workspace_btn: "{name}"
       label_workspace_active_btn: "\udb85\udcfb"
-      label_workspace_populated_btn: "{index}"
+      label_workspace_populated_btn: "{name}"
       label_default_name: "{index}"
       label_zero_index: false
       hide_empty_workspaces: false
