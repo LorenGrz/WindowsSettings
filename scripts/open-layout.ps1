@@ -106,11 +106,13 @@ Start-Sleep -Seconds 2   # que los titulos de Chrome terminen de cargar
 $state = Get-State
 $windows = @(Get-StateWindows $state)
 
-# Igual que la restauracion de fix-stale-monitors.ps1: reglas temporales por titulo exacto
+# Reglas temporales: por exe cuando la entrada lo tiene (el titulo de Spotify cambia con cada tema);
+# las de Chrome, por titulo exacto, porque comparten exe
 foreach ($entry in $layout) {
   $w = Find-Window $windows $entry
   if (-not $w) { continue }   # no aparecio a tiempo: queda donde la puso komorebi
-  komorebic workspace-rule title $w.title (Get-MonitorIndex $state $entry.Device) $entry.Workspace *>$null
+  $kind, $id = if ($entry.Exe) { 'exe', $entry.Exe } else { 'title', $w.title }
+  komorebic workspace-rule $kind $id (Get-MonitorIndex $state $entry.Device) $entry.Workspace *>$null
 }
 komorebic enforce-workspace-rules *>$null
 # komorebi.json no define reglas propias: borrar todas solo borra las temporales
