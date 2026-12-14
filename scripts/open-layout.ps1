@@ -6,7 +6,7 @@
   responde, no hace nada.
 
   La lista es fija: si cambia el setup, se edita $layout.
-  -SelfTest corre los asserts de busqueda de ventana y de monitor.
+  -SelfTest corre los asserts de busqueda de ventana, de monitor y de regla.
 #>
 param([switch]$SelfTest)
 
