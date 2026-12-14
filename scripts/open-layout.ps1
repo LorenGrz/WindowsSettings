@@ -11,6 +11,8 @@
 param([switch]$SelfTest)
 
 $ErrorActionPreference = 'Continue'
+# komorebic escribe UTF-8 y la consola del atajo arranca en IBM437: sin esto un titulo con punto medio o acentos no coincide
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 
 $notebook = 'BOE0B14'
 $samsung = 'SAM7705'
