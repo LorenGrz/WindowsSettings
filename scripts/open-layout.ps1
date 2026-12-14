@@ -6,11 +6,13 @@
   responde, no hace nada.
 
   La lista es fija: si cambia el setup, se edita $layout.
-  -SelfTest corre los asserts de busqueda de ventana y de monitor.
+  -SelfTest corre los asserts de busqueda de ventana, de monitor y de regla.
 #>
 param([switch]$SelfTest)
 
 $ErrorActionPreference = 'Continue'
+# komorebic escribe UTF-8 y la consola del atajo arranca en IBM437: sin esto un titulo con punto medio o acentos no coincide
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 
 $notebook = 'BOE0B14'
 $samsung = 'SAM7705'
@@ -70,6 +72,13 @@ function Get-MonitorIndex($state, [string]$device) {
   return $fallback
 }
 
+# Regla temporal: por exe cuando la entrada lo tiene (el titulo de Spotify cambia con cada tema);
+# las de Chrome, por titulo exacto, porque comparten exe
+function Get-RuleTarget($entry, $w) {
+  if ($entry.Exe) { return 'exe', $w.exe }
+  return 'title', $w.title
+}
+
 if ($SelfTest) {
   $windows = @(
     [pscustomobject]@{ exe = 'chrome.exe'; title = 'Pull requests · reinoceramicos/cx-reino-backend - Google Chrome' },
@@ -81,6 +90,8 @@ if ($SelfTest) {
   $only = [pscustomobject]@{ monitors = @{ elements = @(@{ device = $notebook }) } }
   if ((Get-MonitorIndex $both $samsung) -ne 1) { throw 'monitor del Samsung mal' }
   if ((Get-MonitorIndex $only $samsung) -ne 0) { throw 'sin Samsung no cae en la notebook' }
+  if ((Get-RuleTarget @{ Exe = 'Slack.exe' } $windows[1]) -join '|' -ne 'exe|Slack.exe') { throw 'regla por exe mal' }
+  if ((Get-RuleTarget @{ Title = 'cx-reino-backend' } $windows[0]) -join '|' -ne "title|$($windows[0].title)") { throw 'regla por titulo mal' }
   Write-Host 'SelfTest OK'
   exit 0
 }
@@ -104,11 +115,11 @@ Start-Sleep -Seconds 2   # que los titulos de Chrome terminen de cargar
 $state = Get-State
 $windows = @(Get-StateWindows $state)
 
-# Igual que la restauracion de fix-stale-monitors.ps1: reglas temporales por titulo exacto
 foreach ($entry in $layout) {
   $w = Find-Window $windows $entry
   if (-not $w) { continue }   # no aparecio a tiempo: queda donde la puso komorebi
-  komorebic workspace-rule title $w.title (Get-MonitorIndex $state $entry.Device) $entry.Workspace *>$null
+  $kind, $id = Get-RuleTarget $entry $w
+  komorebic workspace-rule $kind $id (Get-MonitorIndex $state $entry.Device) $entry.Workspace *>$null
 }
 komorebic enforce-workspace-rules *>$null
 # komorebi.json no define reglas propias: borrar todas solo borra las temporales
