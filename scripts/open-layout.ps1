@@ -17,20 +17,23 @@ $ErrorActionPreference = 'Continue'
 $notebook = 'BOE0B14'
 $samsung = 'SAM7705'
 
-# Workspace en base 0 (el 0 es el "1" de la barra). Match: exe exacto o texto que contiene el titulo.
+# Workspace en base 0 (el 0 es el "1" de la barra). Match: exe exacto, texto que contiene el titulo,
+# o Spare: cualquier ventana de ese exe que no sea de otra entrada por titulo.
 $layout = @(
   @{ Device = $notebook; Workspace = 0; Exe = 'Slack.exe';          Launch = { Start-Process slack: } }
   @{ Device = $notebook; Workspace = 1; Exe = 'WhatsApp.Root.exe';  Launch = { Start-Process whatsapp: } }
-  @{ Device = $notebook; Workspace = 2; Exe = 'Spotify.exe';        Launch = { Start-Process spotify: } }
+  @{ Device = $notebook; Workspace = 1; Exe = 'Spotify.exe';        Launch = { Start-Process spotify: } }
   @{ Device = $samsung;  Workspace = 0; Title = 'Jira';
      Launch = { Start-Process chrome '--new-window https://reinoceramicos.atlassian.net/jira/software/projects/CX/boards/402/backlog' } }
   @{ Device = $samsung;  Workspace = 1; Title = 'cx-reino-backend';
      Launch = { Start-Process chrome '--new-window https://github.com/reinoceramicos/cx-reino-backend/pulls' } }
   @{ Device = $samsung;  Workspace = 1; Title = 'cx-reino-frontend';
      Launch = { Start-Process chrome '--new-window https://github.com/reinoceramicos/cx-reino-frontend/pulls' } }
-  @{ Device = $samsung;  Workspace = 2; Exe = 'Orca.exe';
+  @{ Device = $samsung;  Workspace = 2; Spare = 'chrome.exe';
+     Launch = { Start-Process chrome '--new-window' } }
+  @{ Device = $notebook; Workspace = 2; Exe = 'Orca.exe';
      Launch = { Start-Process "$env:LOCALAPPDATA\Programs\orca\Orca.exe" } }
-  @{ Device = $samsung;  Workspace = 3; Exe = 'Docker Desktop.exe';
+  @{ Device = $samsung;  Workspace = 9; Exe = 'Docker Desktop.exe';
      Launch = { Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe" } }
 )
 
@@ -56,8 +59,15 @@ function Find-Window($windows, $entry) {
   foreach ($w in $windows) {
     if ($entry.Exe -and $w.exe -eq $entry.Exe) { return $w }
     if ($entry.Title -and $w.title -and $w.title.Contains($entry.Title)) { return $w }
+    if ($entry.Spare -and $w.exe -eq $entry.Spare -and -not (Test-Claimed $w)) { return $w }
   }
   return $null
+}
+
+# La ventana es de alguna entrada por titulo (Jira, PRs): un Spare no la toma
+function Test-Claimed($w) {
+  foreach ($e in $layout) { if ($e.Title -and $w.title -and $w.title.Contains($e.Title)) { return $true } }
+  return $false
 }
 
 # Indice de komorebi del monitor de la entrada; si no esta conectado, la notebook
@@ -86,6 +96,9 @@ if ($SelfTest) {
   if ((Find-Window $windows @{ Exe = 'Slack.exe' }).exe -ne 'Slack.exe') { throw 'no encontro por exe' }
   if (-not (Find-Window $windows @{ Title = 'cx-reino-backend' })) { throw 'no encontro por titulo' }
   if (Find-Window $windows @{ Title = 'cx-reino-frontend' }) { throw 'encontro una ventana que no existe' }
+  if (Find-Window $windows @{ Spare = 'chrome.exe' }) { throw 'Spare tomo la ventana de PRs' }
+  $spare = [pscustomobject]@{ exe = 'chrome.exe'; title = 'New Tab - Google Chrome' }
+  if ((Find-Window ($windows + $spare) @{ Spare = 'chrome.exe' }) -ne $spare) { throw 'Spare no encontro el Chrome libre' }
   $both = [pscustomobject]@{ monitors = @{ elements = @(@{ device = $notebook }, @{ device = $samsung }) } }
   $only = [pscustomobject]@{ monitors = @{ elements = @(@{ device = $notebook }) } }
   if ((Get-MonitorIndex $both $samsung) -ne 1) { throw 'monitor del Samsung mal' }
