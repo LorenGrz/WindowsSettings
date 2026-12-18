@@ -17,18 +17,20 @@ $ErrorActionPreference = 'Continue'
 $notebook = 'BOE0B14'
 $samsung = 'SAM7705'
 
-# Workspace en base 0 (el 0 es el "1" de la barra). Match: exe exacto, texto que contiene el titulo,
-# o Spare: cualquier ventana de ese exe que no sea de otra entrada por titulo.
+# Workspace en base 0 (el 0 es el "1" de la barra). Match: exe exacto, texto que contiene el titulo
+# (con los dos, tienen que coincidir ambos), o Spare: cualquier ventana de ese exe que no sea de otra
+# entrada por titulo. WhatsApp, Jira y los PRs son webapps: ventanas de Chrome con --app, sin pestanas.
 $layout = @(
   @{ Device = $notebook; Workspace = 0; Exe = 'Slack.exe';          Launch = { Start-Process slack: } }
-  @{ Device = $notebook; Workspace = 1; Exe = 'WhatsApp.Root.exe';  Launch = { Start-Process whatsapp: } }
+  @{ Device = $notebook; Workspace = 1; Exe = 'chrome.exe'; Title = 'WhatsApp';
+     Launch = { Start-Process chrome '--app=https://web.whatsapp.com/' } }
   @{ Device = $notebook; Workspace = 1; Exe = 'Spotify.exe';        Launch = { Start-Process spotify: } }
-  @{ Device = $samsung;  Workspace = 0; Title = 'Jira';
-     Launch = { Start-Process chrome '--new-window https://reinoceramicos.atlassian.net/jira/software/projects/CX/boards/402/backlog' } }
-  @{ Device = $samsung;  Workspace = 1; Title = 'cx-reino-backend';
-     Launch = { Start-Process chrome '--new-window https://github.com/reinoceramicos/cx-reino-backend/pulls' } }
-  @{ Device = $samsung;  Workspace = 1; Title = 'cx-reino-frontend';
-     Launch = { Start-Process chrome '--new-window https://github.com/reinoceramicos/cx-reino-frontend/pulls' } }
+  @{ Device = $samsung;  Workspace = 0; Exe = 'chrome.exe'; Title = 'Jira';
+     Launch = { Start-Process chrome '--app=https://reinoceramicos.atlassian.net/jira/software/projects/CX/boards/402/backlog' } }
+  @{ Device = $samsung;  Workspace = 1; Exe = 'chrome.exe'; Title = 'cx-reino-backend';
+     Launch = { Start-Process chrome '--app=https://github.com/reinoceramicos/cx-reino-backend/pulls' } }
+  @{ Device = $samsung;  Workspace = 1; Exe = 'chrome.exe'; Title = 'cx-reino-frontend';
+     Launch = { Start-Process chrome '--app=https://github.com/reinoceramicos/cx-reino-frontend/pulls' } }
   @{ Device = $samsung;  Workspace = 2; Spare = 'chrome.exe';
      Launch = { Start-Process chrome '--new-window' } }
   @{ Device = $notebook; Workspace = 2; Exe = 'Orca.exe';
@@ -55,18 +57,26 @@ function Get-StateWindows($state) {
   }
 }
 
+# Exe y/o titulo de la entrada: con los dos, tienen que coincidir ambos. El titulo, sin mayusculas:
+# sin titulo de pagina Chrome titula la ventana app con el dominio (web.whatsapp.com)
+function Test-Match($entry, $w) {
+  if (-not $entry.Exe -and -not $entry.Title) { return $false }
+  if ($entry.Exe -and $w.exe -ne $entry.Exe) { return $false }
+  if ($entry.Title -and -not ($w.title -and $w.title.IndexOf($entry.Title, [StringComparison]::OrdinalIgnoreCase) -ge 0)) { return $false }
+  return $true
+}
+
 function Find-Window($windows, $entry) {
   foreach ($w in $windows) {
-    if ($entry.Exe -and $w.exe -eq $entry.Exe) { return $w }
-    if ($entry.Title -and $w.title -and $w.title.Contains($entry.Title)) { return $w }
+    if (Test-Match $entry $w) { return $w }
     if ($entry.Spare -and $w.exe -eq $entry.Spare -and -not (Test-Claimed $w)) { return $w }
   }
   return $null
 }
 
-# La ventana es de alguna entrada por titulo (Jira, PRs): un Spare no la toma
+# La ventana es de alguna entrada por titulo (WhatsApp, Jira, PRs): un Spare no la toma
 function Test-Claimed($w) {
-  foreach ($e in $layout) { if ($e.Title -and $w.title -and $w.title.Contains($e.Title)) { return $true } }
+  foreach ($e in $layout) { if ($e.Title -and (Test-Match $e $w)) { return $true } }
   return $false
 }
 
@@ -82,11 +92,11 @@ function Get-MonitorIndex($state, [string]$device) {
   return $fallback
 }
 
-# Regla temporal: por exe cuando la entrada lo tiene (el titulo de Spotify cambia con cada tema);
-# las de Chrome, por titulo exacto, porque comparten exe
+# Regla temporal: por titulo exacto cuando la entrada lo tiene (las de Chrome comparten exe);
+# si no, por exe (el titulo de Spotify cambia con cada tema)
 function Get-RuleTarget($entry, $w) {
-  if ($entry.Exe) { return 'exe', $w.exe }
-  return 'title', $w.title
+  if ($entry.Title) { return 'title', $w.title }
+  return 'exe', $w.exe
 }
 
 if ($SelfTest) {
@@ -105,6 +115,18 @@ if ($SelfTest) {
   if ((Get-MonitorIndex $only $samsung) -ne 0) { throw 'sin Samsung no cae en la notebook' }
   if ((Get-RuleTarget @{ Exe = 'Slack.exe' } $windows[1]) -join '|' -ne 'exe|Slack.exe') { throw 'regla por exe mal' }
   if ((Get-RuleTarget @{ Title = 'cx-reino-backend' } $windows[0]) -join '|' -ne "title|$($windows[0].title)") { throw 'regla por titulo mal' }
+  # Exe + titulo: una terminal que nombra WhatsApp no es la webapp, y la regla va por titulo (no mueve todo Chrome)
+  $wa = @{ Exe = 'chrome.exe'; Title = 'WhatsApp' }
+  $term = [pscustomobject]@{ exe = 'WindowsTerminal.exe'; title = 'WhatsApp app vs WhatsApp Web' }
+  $web = [pscustomobject]@{ exe = 'chrome.exe'; title = '(3) WhatsApp' }
+  if (Find-Window @($term) $wa) { throw 'tomo una terminal como WhatsApp' }
+  if ((Find-Window @($term, $web) $wa) -ne $web) { throw 'no encontro la webapp de WhatsApp' }
+  # Sin titulo de pagina, Chrome titula la ventana app con el dominio
+  $domain = [pscustomobject]@{ exe = 'chrome.exe'; title = 'web.whatsapp.com' }
+  if ((Find-Window @($domain) $wa) -ne $domain) { throw 'no encontro la webapp titulada con el dominio' }
+  if ((Get-RuleTarget $wa $web) -join '|' -ne 'title|(3) WhatsApp') { throw 'regla de webapp por exe: moveria todo Chrome' }
+  $layout = @($wa)
+  if (-not (Test-Claimed $web) -or (Test-Claimed $term)) { throw 'Test-Claimed no exige exe y titulo' }
   Write-Host 'SelfTest OK'
   exit 0
 }

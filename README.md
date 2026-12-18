@@ -9,7 +9,7 @@ Mi setup de Windows 11 estilo [Omarchy](https://github.com/LorenGrz/OmarchySetti
 | Hyprland | komorebi | `komorebi.json`, `applications.json` |
 | Atajos de Hyprland | whkd | `whkdrc` |
 | omarchy-shell bar | YASB | `yasb/config.yaml`, `yasb/styles.css` |
-| Walker | Flow Launcher | `whkdrc` (`Win + Space`) + config propia de Flow |
+| Walker | Flow Launcher | atajo propio `Alt + Space` (`install.ps1`); `Win + Space` de respaldo en `whkdrc` |
 | Focus follows mouse | masir | — |
 | Apps nuevas en el monitor actual | script propio | `scripts/open-on-cursor-monitor.ps1` |
 | komorebi al dia al enchufar el HDMI | script propio | `scripts/fix-stale-monitors.ps1` |
@@ -51,7 +51,7 @@ Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.e
 | Atajo | Accion |
 |---|---|
 | `Win + Enter` | Terminal |
-| `Win + Space` | Flow Launcher (via whkd) |
+| `Alt + Space` | Flow Launcher (al instante; `Win + Space` tambien, via whkd, pero tarda ~1,4 s) |
 | `Win + W` | Cerrar ventana |
 | `Win + flechas` | Enfocar ventana (sin hjkl: `Win + L` bloquea la PC) |
 | `Win + Shift + flechas` | Mover ventana |
@@ -62,9 +62,9 @@ Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.e
 | `Win + Shift + ,` / `.` | Mover ventana al otro monitor |
 | `Win + T` | Flotar ventana |
 | `Win + F` / `Win + Shift + F` | Maximizar / monocle |
-| `Win + Shift + B` / `D` / `M` / `W` / `K` / `O` | Chrome / Docker Desktop / Spotify / WhatsApp / Slack / Orca |
+| `Win + Shift + B` / `D` / `M` / `W` / `K` / `O` | Chrome / Docker Desktop / Spotify / WhatsApp Web (ventana app de Chrome) / Slack / Orca |
 | `Win + Shift + E` / `S` | Explorador / captura |
-| `Win + Shift + H` | Abrir Slack, WhatsApp, Spotify, Chrome (Jira y PRs de CX), Orca y Docker, cada una en su monitor y workspace (si ya esta abierta, la lleva a su lugar) |
+| `Win + Shift + H` | Abrir Slack, WhatsApp Web, Spotify, Jira y PRs de CX (webapps de Chrome), un Chrome libre, Orca y Docker, cada una en su monitor y workspace (si ya esta abierta, la lleva a su lugar) |
 | `Win + Shift + R` / `Win + O` | Recargar komorebi / whkd |
 | `Win + Shift + T` | Reacomodar ventanas (retile) |
 | `Win + Shift + Y` | Recargar YASB |
@@ -89,7 +89,7 @@ komorebi ignora todo lo que corre desde `steamapps\common`, `Epic Games\` y `Rio
 - Si quedan huecos arriba/abajo despues de usar komorebi-bar: `komorebic monitor-work-area-offset <n> 0 0 0 0`.
 - Flow Launcher: desactivar "Dialog Jump" (`EnableDialogJump: false`). Su atajo Alt+G choca con otro programa y el aviso de error bloquea el buscador, asi que el buscador parece no andar.
 - Tecla Win: whkd la captura antes que Windows, pero `install.ps1` igual apaga Snap (libera `Win + flechas`) y, corriendo como administrador, pone `NoWinKeys=1` (apaga los atajos Win de Explorer; reiniciar Explorer). `Win + L` no se puede capturar.
-- `Win + Space`: Windows lo reserva para el idioma del teclado y Flow no puede registrarlo ("Failed to register hotkey"). Lo toma whkd, que relanza Flow (una segunda instancia le muestra la ventana; se cierra con `Esc`). El atajo propio de Flow queda en `Ctrl + Alt + Shift + Space`, sin uso. Para editar su `Settings.json` a mano, cerrar Flow forzado: al cerrarse normal guarda encima la config en memoria.
+- `Win + Space`: Windows lo reserva para el idioma del teclado y Flow no puede registrarlo ("Failed to register hotkey"). Lo toma whkd, que relanza Flow (una segunda instancia le muestra la ventana; se cierra con `Esc`), pero tarda ~1,4 s: ~0,3 s la PowerShell que abre whkd y ~1,1 s la segunda instancia. Por eso el atajo propio de Flow es `Alt + Space`, que abre al instante. Para editar su `Settings.json` a mano, cerrar Flow forzado: al cerrarse normal guarda encima la config en memoria.
 - Flow Launcher va en `ignore_rules` de komorebi: como flotante, komorebi le achica la ventana.
 - Las ventanas nuevas se abren donde Windows las crea (ultima posicion o monitor principal), no donde estas. `scripts/open-on-cursor-monitor.ps1` escucha los eventos de komorebi (`subscribe-pipe`) y mueve cada ventana nueva al monitor del mouse.
 - Con masir (foco sigue al mouse), cambiar de monitor con el teclado hacia un workspace vacio dejaba el cursor en el otro monitor y masir devolvia el foco ahi (Alt+2 cambiaba el workspace del monitor equivocado). Fix: `mouse_follows_focus: true` y el mismo script centra el cursor en el monitor enfocado cuando no hay ventana.

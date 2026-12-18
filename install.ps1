@@ -60,15 +60,15 @@ if ($isAdmin) {
   Write-Warning 'NoWinKeys no aplicado: correr install.ps1 como administrador para apagar los atajos Win de Explorer'
 }
 
-# Flow Launcher: Windows reserva Win+Space y Flow no puede registrarlo, asi que lo toma whkd.
-# El atajo propio de Flow queda en uno sin uso para que no tire el aviso de error al arrancar.
+# Flow Launcher: su atajo propio es Alt+Space y abre al instante. Windows reserva Win+Space y Flow no puede
+# registrarlo: whkd lo toma de respaldo, relanzando Flow (tarda ~1,4 s).
 # Se cierra forzado: al cerrarse normal, Flow guarda encima la config que tiene en memoria.
 $flow = Join-Path $env:APPDATA 'FlowLauncher\Settings\Settings.json'
 if (Test-Path $flow) {
   $flowRunning = [bool](Get-Process Flow.Launcher -ErrorAction SilentlyContinue)
   if ($flowRunning) { Stop-Process -Name Flow.Launcher -Force; Start-Sleep -Seconds 2 }
   Copy-Item $flow $backup -Force
-  $text = [regex]::Replace([IO.File]::ReadAllText($flow), '"Hotkey":\s*"[^"]*"', '"Hotkey": "Ctrl + Alt + Shift + Space"')
+  $text = [regex]::Replace([IO.File]::ReadAllText($flow), '"Hotkey":\s*"[^"]*"', '"Hotkey": "Alt + Space"')
   [IO.File]::WriteAllText($flow, $text, (New-Object Text.UTF8Encoding $false))
   if ($flowRunning) { Start-Process (Join-Path $env:LOCALAPPDATA 'FlowLauncher\Flow.Launcher.exe') }
 }
