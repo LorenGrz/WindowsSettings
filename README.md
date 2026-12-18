@@ -62,9 +62,9 @@ Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.e
 | `Win + Shift + ,` / `.` | Mover ventana al otro monitor |
 | `Win + T` | Flotar ventana |
 | `Win + F` / `Win + Shift + F` | Maximizar / monocle |
-| `Win + Shift + B` / `D` / `M` / `W` / `K` / `O` | Chrome / Docker Desktop / Spotify / WhatsApp / Slack / Orca |
+| `Win + Shift + B` / `D` / `M` / `W` / `K` / `O` | Chrome / Docker Desktop / Spotify / WhatsApp Web (ventana app de Chrome) / Slack / Orca |
 | `Win + Shift + E` / `S` | Explorador / captura |
-| `Win + Shift + H` | Abrir Slack, WhatsApp, Spotify, Chrome (Jira y PRs de CX), Orca y Docker, cada una en su monitor y workspace (si ya esta abierta, la lleva a su lugar) |
+| `Win + Shift + H` | Abrir Slack, WhatsApp Web, Spotify, Jira y PRs de CX (webapps de Chrome), un Chrome libre, Orca y Docker, cada una en su monitor y workspace (si ya esta abierta, la lleva a su lugar) |
 | `Win + Shift + R` / `Win + O` | Recargar komorebi / whkd |
 | `Win + Shift + T` | Reacomodar ventanas (retile) |
 | `Win + Shift + Y` | Recargar YASB |

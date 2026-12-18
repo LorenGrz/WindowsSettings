@@ -92,12 +92,12 @@ win + shift + y         : yasbc reload
 
 # --- Apps ---
 # B = Chrome, D = Docker Desktop, M = Spotify, W = WhatsApp, K = Slack, O = Orca, E = Explorer, S = recorte
-# (Spotify, WhatsApp y Slack son apps de la Store: se abren por su protocolo)
+# (Spotify y Slack son apps de la Store: se abren por su protocolo; WhatsApp es la web en una ventana app de Chrome)
 win + shift + o         : Start-Process "$env:LOCALAPPDATA\Programs\orca\Orca.exe"
 win + shift + b         : Start-Process chrome
 win + shift + d         : Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
 win + shift + m         : Start-Process spotify:
-win + shift + w         : Start-Process whatsapp:
+win + shift + w         : Start-Process chrome '--app=https://web.whatsapp.com/'
 win + shift + k         : Start-Process slack:
 win + shift + e         : Start-Process explorer
 win + shift + s         : Start-Process ms-screenclip:
