@@ -57,11 +57,12 @@ function Get-StateWindows($state) {
   }
 }
 
-# Exe y/o titulo de la entrada: con los dos, tienen que coincidir ambos
+# Exe y/o titulo de la entrada: con los dos, tienen que coincidir ambos. El titulo, sin mayusculas:
+# sin titulo de pagina Chrome titula la ventana app con el dominio (web.whatsapp.com)
 function Test-Match($entry, $w) {
   if (-not $entry.Exe -and -not $entry.Title) { return $false }
   if ($entry.Exe -and $w.exe -ne $entry.Exe) { return $false }
-  if ($entry.Title -and -not ($w.title -and $w.title.Contains($entry.Title))) { return $false }
+  if ($entry.Title -and -not ($w.title -and $w.title.IndexOf($entry.Title, [StringComparison]::OrdinalIgnoreCase) -ge 0)) { return $false }
   return $true
 }
 
@@ -120,6 +121,9 @@ if ($SelfTest) {
   $web = [pscustomobject]@{ exe = 'chrome.exe'; title = '(3) WhatsApp' }
   if (Find-Window @($term) $wa) { throw 'tomo una terminal como WhatsApp' }
   if ((Find-Window @($term, $web) $wa) -ne $web) { throw 'no encontro la webapp de WhatsApp' }
+  # Sin titulo de pagina, Chrome titula la ventana app con el dominio
+  $domain = [pscustomobject]@{ exe = 'chrome.exe'; title = 'web.whatsapp.com' }
+  if ((Find-Window @($domain) $wa) -ne $domain) { throw 'no encontro la webapp titulada con el dominio' }
   if ((Get-RuleTarget $wa $web) -join '|' -ne 'title|(3) WhatsApp') { throw 'regla de webapp por exe: moveria todo Chrome' }
   $layout = @($wa)
   if (-not (Test-Claimed $web) -or (Test-Claimed $term)) { throw 'Test-Claimed no exige exe y titulo' }
