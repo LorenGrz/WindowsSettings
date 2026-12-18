@@ -5,6 +5,8 @@
   sus apps van a la notebook, al mismo numero de workspace. Si komorebi no
   responde, no hace nada.
 
+  Docker Desktop y OpenVPN quedan minimizados en el ultimo workspace de la notebook.
+
   La lista es fija: si cambia el setup, se edita $layout.
   -SelfTest corre los asserts de busqueda de ventana, de monitor y de regla.
 #>
@@ -35,8 +37,12 @@ $layout = @(
      Launch = { Start-Process chrome '--new-window' } }
   @{ Device = $notebook; Workspace = 2; Exe = 'Orca.exe';
      Launch = { Start-Process "$env:LOCALAPPDATA\Programs\orca\Orca.exe" } }
-  @{ Device = $samsung;  Workspace = 9; Exe = 'Docker Desktop.exe';
+  # Minimize: van al ultimo workspace de la notebook y quedan minimizadas; si el proceso ya corre
+  # (minimizada o en la bandeja) no se vuelve a lanzar, porque lanzarla de nuevo la muestra
+  @{ Device = $notebook; Workspace = 9; Exe = 'Docker Desktop.exe'; Minimize = $true;
      Launch = { Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe" } }
+  @{ Device = $notebook; Workspace = 9; Exe = 'OpenVPNConnect.exe'; Minimize = $true;
+     Launch = { Start-Process "$env:ProgramFiles\OpenVPN Connect\OpenVPNConnect.exe" } }
 )
 
 function Get-State {
@@ -92,11 +98,16 @@ function Get-MonitorIndex($state, [string]$device) {
   return $fallback
 }
 
-# Regla temporal: por titulo exacto cuando la entrada lo tiene (las de Chrome comparten exe);
-# si no, por exe (el titulo de Spotify cambia con cada tema)
+# Regla temporal: por titulo exacto cuando la entrada es de Chrome (Title o Spare: comparten exe, y
+# una regla por chrome.exe arrastra todas sus ventanas al mismo workspace); si no, por exe (el titulo
+# de Spotify cambia con cada tema)
 function Get-RuleTarget($entry, $w) {
-  if ($entry.Title) { return 'title', $w.title }
+  if ($entry.Title -or $entry.Spare) { return 'title', $w.title }
   return 'exe', $w.exe
+}
+
+function Test-Running($entry) {
+  [bool](Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($entry.Exe)) -ErrorAction SilentlyContinue)
 }
 
 if ($SelfTest) {
@@ -115,6 +126,9 @@ if ($SelfTest) {
   if ((Get-MonitorIndex $only $samsung) -ne 0) { throw 'sin Samsung no cae en la notebook' }
   if ((Get-RuleTarget @{ Exe = 'Slack.exe' } $windows[1]) -join '|' -ne 'exe|Slack.exe') { throw 'regla por exe mal' }
   if ((Get-RuleTarget @{ Title = 'cx-reino-backend' } $windows[0]) -join '|' -ne "title|$($windows[0].title)") { throw 'regla por titulo mal' }
+  # Spare: por exe la regla arrastraba todas las ventanas de Chrome a su workspace
+  if ((Get-RuleTarget @{ Spare = 'chrome.exe' } $spare) -join '|' -ne "title|$($spare.title)") { throw 'regla de Spare por exe: moveria todo Chrome' }
+  if (-not (Test-Running @{ Exe = 'powershell.exe' }) -or (Test-Running @{ Exe = 'no-existe-xyz.exe' })) { throw 'Test-Running mal' }
   # Exe + titulo: una terminal que nombra WhatsApp no es la webapp, y la regla va por titulo (no mueve todo Chrome)
   $wa = @{ Exe = 'chrome.exe'; Title = 'WhatsApp' }
   $term = [pscustomobject]@{ exe = 'WindowsTerminal.exe'; title = 'WhatsApp app vs WhatsApp Web' }
@@ -135,15 +149,21 @@ $state = Get-State
 if (-not $state) { exit 0 }
 
 $windows = @(Get-StateWindows $state)
+# Las que se esperan: todas menos las Minimize que ya corren sin ventana gestionada
+$expected = @()
 foreach ($entry in $layout) {
-  if (-not (Find-Window $windows $entry)) { & $entry.Launch }
+  if (-not (Find-Window $windows $entry)) {
+    if ($entry.Minimize -and (Test-Running $entry)) { continue }
+    & $entry.Launch
+  }
+  $expected += $entry
 }
 
 # Esperar a que komorebi tome las que se abrieron (hasta 30 s)
 for ($i = 0; $i -lt 30; $i++) {
   $state = Get-State
   $windows = @(Get-StateWindows $state)
-  if (-not ($layout | Where-Object { -not (Find-Window $windows $_) })) { break }
+  if (-not ($expected | Where-Object { -not (Find-Window $windows $_) })) { break }
   Start-Sleep -Seconds 1
 }
 Start-Sleep -Seconds 2   # que los titulos de Chrome terminen de cargar
@@ -159,3 +179,13 @@ foreach ($entry in $layout) {
 komorebic enforce-workspace-rules *>$null
 # komorebi.json no define reglas propias: borrar todas solo borra las temporales
 komorebic clear-all-workspace-rules *>$null
+
+# Minimizar despues de moverlas: en un workspace oculto komorebi la deja en su lugar (sigue en el
+# estado), asi la proxima corrida la encuentra y no la relanza
+$toMinimize = @($layout | Where-Object { $_.Minimize } | ForEach-Object { Find-Window $windows $_ } | Where-Object { $_ })
+if ($toMinimize) {
+  Start-Sleep -Seconds 1   # que komorebi termine de moverlas
+  Add-Type -Namespace OpenLayout -Name Win32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);'
+  # 7 = SW_SHOWMINNOACTIVE: minimiza sin robar el foco
+  foreach ($w in $toMinimize) { [OpenLayout.Win32]::ShowWindow([IntPtr][long]$w.hwnd, 7) | Out-Null }
+}
