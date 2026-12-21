@@ -51,16 +51,35 @@ function Get-State {
   try { return ($json | Out-String | ConvertFrom-Json) } catch { return $null }
 }
 
+function Get-WorkspaceWindows($ws) {
+  foreach ($c in $ws.containers.elements) { foreach ($w in $c.windows.elements) { $w } }
+  foreach ($w in $ws.floating_windows.elements) { $w }
+  if ($ws.monocle_container) { foreach ($w in $ws.monocle_container.windows.elements) { $w } }
+  if ($ws.maximized_window) { $ws.maximized_window }
+}
+
 # Todas las ventanas gestionadas, en cualquier monitor y workspace
 function Get-StateWindows($state) {
   foreach ($m in $state.monitors.elements) {
-    foreach ($ws in $m.workspaces.elements) {
-      foreach ($c in $ws.containers.elements) { foreach ($w in $c.windows.elements) { $w } }
-      foreach ($w in $ws.floating_windows.elements) { $w }
-      if ($ws.monocle_container) { foreach ($w in $ws.monocle_container.windows.elements) { $w } }
-      if ($ws.maximized_window) { $ws.maximized_window }
-    }
+    foreach ($ws in $m.workspaces.elements) { Get-WorkspaceWindows $ws }
   }
+}
+
+# La ventana ya esta en el monitor y workspace de su entrada
+function Test-Placed($state, $entry, $w) {
+  $target = Get-MonitorIndex $state $entry.Device
+  $mi = 0
+  foreach ($m in $state.monitors.elements) {
+    $wi = 0
+    foreach ($ws in $m.workspaces.elements) {
+      foreach ($x in (Get-WorkspaceWindows $ws)) {
+        if ($x.hwnd -eq $w.hwnd) { return ($mi -eq $target -and $wi -eq $entry.Workspace) }
+      }
+      $wi++
+    }
+    $mi++
+  }
+  return $false
 }
 
 # Exe y/o titulo de la entrada: con los dos, tienen que coincidir ambos. El titulo, sin mayusculas:
@@ -139,6 +158,18 @@ if ($SelfTest) {
   $domain = [pscustomobject]@{ exe = 'chrome.exe'; title = 'web.whatsapp.com' }
   if ((Find-Window @($domain) $wa) -ne $domain) { throw 'no encontro la webapp titulada con el dominio' }
   if ((Get-RuleTarget $wa $web) -join '|' -ne 'title|(3) WhatsApp') { throw 'regla de webapp por exe: moveria todo Chrome' }
+  # Jira en el workspace 0 de la notebook no esta en su lugar; en el 0 del Samsung si
+  $jira = @{ Device = $samsung; Workspace = 0; Exe = 'chrome.exe'; Title = 'Jira' }
+  $jw = [pscustomobject]@{ hwnd = 42; exe = 'chrome.exe'; title = 'CX - Backlog - Jira' }
+  $wsWith = { param($ws) @{ containers = @{ elements = @(@{ windows = @{ elements = $ws } }) } } }
+  $onNotebook = [pscustomobject]@{ monitors = @{ elements = @(
+    @{ device = $notebook; workspaces = @{ elements = @((& $wsWith @($jw))) } },
+    @{ device = $samsung; workspaces = @{ elements = @((& $wsWith @())) } }) } }
+  $onSamsung = [pscustomobject]@{ monitors = @{ elements = @(
+    @{ device = $notebook; workspaces = @{ elements = @((& $wsWith @())) } },
+    @{ device = $samsung; workspaces = @{ elements = @((& $wsWith @($jw))) } }) } }
+  if (Test-Placed $onNotebook $jira $jw) { throw 'Jira en la notebook paso por ubicada' }
+  if (-not (Test-Placed $onSamsung $jira $jw)) { throw 'Jira en el Samsung no paso por ubicada' }
   $layout = @($wa)
   if (-not (Test-Claimed $web) -or (Test-Claimed $term)) { throw 'Test-Claimed no exige exe y titulo' }
   Write-Host 'SelfTest OK'
@@ -166,19 +197,28 @@ for ($i = 0; $i -lt 30; $i++) {
   if (-not ($expected | Where-Object { -not (Find-Window $windows $_) })) { break }
   Start-Sleep -Seconds 1
 }
-Start-Sleep -Seconds 2   # que los titulos de Chrome terminen de cargar
-$state = Get-State
-$windows = @(Get-StateWindows $state)
-
-foreach ($entry in $layout) {
-  $w = Find-Window $windows $entry
-  if (-not $w) { continue }   # no aparecio a tiempo: queda donde la puso komorebi
-  $kind, $id = Get-RuleTarget $entry $w
-  komorebic workspace-rule $kind $id (Get-MonitorIndex $state $entry.Device) $entry.Workspace *>$null
+# Ubicar y verificar: la regla de Chrome va por titulo exacto, y si el titulo cambia antes de que
+# komorebi la aplique (Jira lo cambia al cargar) la ventana no se mueve. Tambien el Samsung puede no
+# estar registrado todavia recien arrancado Windows. Cada pasada relee el estado (titulos y monitores)
+# y solo vuelve a ubicar las que no quedaron en su lugar; las que no aparecieron quedan donde estan.
+for ($pass = 0; $pass -lt 4; $pass++) {
+  Start-Sleep -Seconds 2   # que los titulos de Chrome terminen de cargar y komorebi termine de mover
+  $state = Get-State
+  if (-not $state) { break }
+  $windows = @(Get-StateWindows $state)
+  $misplaced = 0
+  foreach ($entry in $layout) {
+    $w = Find-Window $windows $entry
+    if (-not $w -or (Test-Placed $state $entry $w)) { continue }
+    $kind, $id = Get-RuleTarget $entry $w
+    komorebic workspace-rule $kind $id (Get-MonitorIndex $state $entry.Device) $entry.Workspace *>$null
+    $misplaced++
+  }
+  if ($misplaced -eq 0) { break }
+  komorebic enforce-workspace-rules *>$null
+  # komorebi.json no define reglas propias: borrar todas solo borra las temporales
+  komorebic clear-all-workspace-rules *>$null
 }
-komorebic enforce-workspace-rules *>$null
-# komorebi.json no define reglas propias: borrar todas solo borra las temporales
-komorebic clear-all-workspace-rules *>$null
 
 # Minimizar despues de moverlas: en un workspace oculto komorebi la deja en su lugar (sigue en el
 # estado), asi la proxima corrida la encuentra y no la relanza
