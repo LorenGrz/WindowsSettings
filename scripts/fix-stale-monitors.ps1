@@ -17,6 +17,10 @@ param([switch]$SelfTest, [switch]$ForceRestart)
 
 $ErrorActionPreference = 'Continue'
 
+# Reiniciar con la misma version que start-komorebi.ps1 (el nightly, si esta instalado)
+$nightlyBin = Join-Path $env:LOCALAPPDATA 'komorebi-nightly\bin'
+if (Test-Path (Join-Path $nightlyBin 'komorebi.exe')) { $env:PATH = "$nightlyBin;$env:PATH" }
+
 Add-Type @'
 using System; using System.Collections.Generic; using System.Runtime.InteropServices;
 public static class Displays {
