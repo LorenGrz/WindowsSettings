@@ -125,6 +125,28 @@ function Get-RuleTarget($entry, $w) {
   return 'exe', $w.exe
 }
 
+# komorebi solo tilea el workspace visible de cada monitor: una ventana mandada a un workspace oculto
+# conserva el tamano que traia y salta a su lugar recien al entrar ahi. El plan entra una vez a cada
+# workspace tocado (menos el visible) y devuelve cada monitor al suyo; el monitor con foco va ultimo,
+# asi el foco termina donde estaba.
+function Get-VisitPlan($state, $touched) {
+  $focusedMonitor = [int]$state.monitors.focused
+  $count = @($state.monitors.elements).Count
+  $order = @(0..($count - 1) | Where-Object { $_ -ne $focusedMonitor }) + $focusedMonitor
+  $plan = @()
+  foreach ($mi in $order) {
+    $current = [int]$state.monitors.elements[$mi].workspaces.focused
+    $visits = @($touched | Where-Object { $_.Monitor -eq $mi -and $_.Workspace -ne $current } |
+      ForEach-Object { [int]$_.Workspace } | Sort-Object -Unique)
+    # Sin visitas se saltea, salvo el monitor con foco cuando otro lo saco: hay que devolverselo
+    $returnFocus = $mi -eq $focusedMonitor -and $plan.Count -gt 0
+    if (-not $visits.Count -and -not $returnFocus) { continue }
+    foreach ($wi in $visits) { $plan += [pscustomobject]@{ Monitor = $mi; Workspace = $wi } }
+    $plan += [pscustomobject]@{ Monitor = $mi; Workspace = $current }
+  }
+  $plan
+}
+
 function Test-Running($entry) {
   [bool](Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($entry.Exe)) -ErrorAction SilentlyContinue)
 }
@@ -170,6 +192,20 @@ if ($SelfTest) {
     @{ device = $samsung; workspaces = @{ elements = @((& $wsWith @($jw))) } }) } }
   if (Test-Placed $onNotebook $jira $jw) { throw 'Jira en la notebook paso por ubicada' }
   if (-not (Test-Placed $onSamsung $jira $jw)) { throw 'Jira en el Samsung no paso por ubicada' }
+  # Visitas: el monitor con foco va ultimo y cada monitor vuelve a su workspace; el visible no se visita
+  $two = [pscustomobject]@{ monitors = [pscustomobject]@{ focused = 0; elements = @(
+    [pscustomobject]@{ workspaces = [pscustomobject]@{ focused = 3 } },
+    [pscustomobject]@{ workspaces = [pscustomobject]@{ focused = 0 } }) } }
+  $touched = @(
+    [pscustomobject]@{ Monitor = 0; Workspace = 2 }, [pscustomobject]@{ Monitor = 1; Workspace = 1 },
+    [pscustomobject]@{ Monitor = 0; Workspace = 1 }, [pscustomobject]@{ Monitor = 0; Workspace = 2 },
+    [pscustomobject]@{ Monitor = 0; Workspace = 3 })
+  $plan = (Get-VisitPlan $two $touched | ForEach-Object { "$($_.Monitor)/$($_.Workspace)" }) -join ' '
+  if ($plan -ne '1/1 1/0 0/1 0/2 0/3') { throw "plan de visitas mal: $plan" }
+  # Solo el otro monitor tocado: igual termina devolviendo el foco al monitor que lo tenia
+  $plan = (Get-VisitPlan $two @([pscustomobject]@{ Monitor = 1; Workspace = 2 }) | ForEach-Object { "$($_.Monitor)/$($_.Workspace)" }) -join ' '
+  if ($plan -ne '1/2 1/0 0/3') { throw "plan sin volver al monitor con foco: $plan" }
+  if (@(Get-VisitPlan $two @([pscustomobject]@{ Monitor = 0; Workspace = 3 })).Count -ne 0) { throw 'visito el workspace visible' }
   $layout = @($wa)
   if (-not (Test-Claimed $web) -or (Test-Claimed $term)) { throw 'Test-Claimed no exige exe y titulo' }
   Write-Host 'SelfTest OK'
@@ -180,6 +216,7 @@ $state = Get-State
 if (-not $state) { exit 0 }
 
 $windows = @(Get-StateWindows $state)
+$touched = @()   # monitor y workspace adonde se mando cada ventana: despues se visitan para tilearlos
 # Las que se esperan: todas menos las Minimize que ya corren sin ventana gestionada
 $expected = @()
 foreach ($entry in $layout) {
@@ -211,7 +248,10 @@ for ($pass = 0; $pass -lt 4; $pass++) {
     $w = Find-Window $windows $entry
     if (-not $w -or (Test-Placed $state $entry $w)) { continue }
     $kind, $id = Get-RuleTarget $entry $w
-    komorebic workspace-rule $kind $id (Get-MonitorIndex $state $entry.Device) $entry.Workspace *>$null
+    $monitor = Get-MonitorIndex $state $entry.Device
+    komorebic workspace-rule $kind $id $monitor $entry.Workspace *>$null
+    # Las Minimize no: quedan minimizadas y visitarlas solo las mostraria un instante
+    if (-not $entry.Minimize) { $touched += [pscustomobject]@{ Monitor = $monitor; Workspace = $entry.Workspace } }
     $misplaced++
   }
   if ($misplaced -eq 0) { break }
@@ -220,12 +260,33 @@ for ($pass = 0; $pass -lt 4; $pass++) {
   komorebic clear-all-workspace-rules *>$null
 }
 
+Add-Type -Namespace OpenLayout -Name Win32 -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+[DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
+'@
+
+# Tilear de una los workspaces ocultos adonde fueron ventanas (ver Get-VisitPlan): sin esto se
+# reacomodan recien cuando entras a cada uno. Se ve un parpadeo corto mientras los recorre.
+$state = Get-State
+$plan = if ($state) { @(Get-VisitPlan $state $touched) } else { @() }
+if ($plan) {
+  # mouse_follows_focus lleva el cursor a cada workspace visitado: se devuelve adonde estaba.
+  # Per-monitor DPI aware (-4): con la notebook escalada, sin esto la posicion leida no es la real
+  [OpenLayout.Win32]::SetProcessDpiAwarenessContext([IntPtr]-4) | Out-Null
+  $cursor = New-Object OpenLayout.Win32+POINT
+  $hasCursor = [OpenLayout.Win32]::GetCursorPos([ref]$cursor)
+  foreach ($step in $plan) { komorebic focus-monitor-workspace $step.Monitor $step.Workspace *>$null }
+  if ($hasCursor) { [OpenLayout.Win32]::SetCursorPos($cursor.X, $cursor.Y) | Out-Null }
+}
+
 # Minimizar despues de moverlas: en un workspace oculto komorebi la deja en su lugar (sigue en el
 # estado), asi la proxima corrida la encuentra y no la relanza
 $toMinimize = @($layout | Where-Object { $_.Minimize } | ForEach-Object { Find-Window $windows $_ } | Where-Object { $_ })
 if ($toMinimize) {
   Start-Sleep -Seconds 1   # que komorebi termine de moverlas
-  Add-Type -Namespace OpenLayout -Name Win32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);'
   # 7 = SW_SHOWMINNOACTIVE: minimiza sin robar el foco
   foreach ($w in $toMinimize) { [OpenLayout.Win32]::ShowWindow([IntPtr][long]$w.hwnd, 7) | Out-Null }
 }
