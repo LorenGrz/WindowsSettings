@@ -11,6 +11,7 @@ Mi setup de Windows 11 estilo [Omarchy](https://github.com/LorenGrz/OmarchySetti
 | omarchy-shell bar | YASB | `yasb/config.yaml`, `yasb/styles.css` |
 | Walker | Flow Launcher | atajo propio `Alt + Space` (`install.ps1`); `Win + Space` de respaldo en `whkdrc` |
 | Focus follows mouse | masir | — |
+| Foco al salir de un workspace vacio | script propio | `scripts/focus-from-desktop.ps1` |
 | Apps nuevas en el monitor actual | script propio | `scripts/open-on-cursor-monitor.ps1` |
 | komorebi al dia al enchufar el HDMI | script propio | `scripts/fix-stale-monitors.ps1` |
 | Abrir mis apps en su lugar (`Win + Shift + H`) | script propio | `scripts/open-layout.ps1` |
@@ -38,7 +39,7 @@ yasbc start
 yasbc enable-autostart
 ```
 
-Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup" (sin acceso directo propio en `shell:startup`: duplica la entrada en apps de inicio). Ademas, acceso directo en `shell:startup` a `powershell -WindowStyle Hidden -File scripts/open-on-cursor-monitor.ps1` y otro igual a `scripts/fix-stale-monitors.ps1`: si komorebi queda con los monitores desfasados de Windows (pasa a veces al enchufar el HDMI y Win+flechas deja de cruzar de monitor), lo reinicia y devuelve cada ventana a su workspace.
+Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup" (sin acceso directo propio en `shell:startup`: duplica la entrada en apps de inicio). Ademas, acceso directo en `shell:startup` a `powershell -WindowStyle Hidden -File scripts/open-on-cursor-monitor.ps1` y otros iguales a `scripts/fix-stale-monitors.ps1` y `scripts/focus-from-desktop.ps1`: si komorebi queda con los monitores desfasados de Windows (pasa a veces al enchufar el HDMI y Win+flechas deja de cruzar de monitor), lo reinicia y devuelve cada ventana a su workspace.
 
 ## Look and feel (igual que Omarchy)
 
@@ -93,3 +94,4 @@ komorebi ignora todo lo que corre desde `steamapps\common`, `Epic Games\` y `Rio
 - Flow Launcher va en `ignore_rules` de komorebi: como flotante, komorebi le achica la ventana.
 - Las ventanas nuevas se abren donde Windows las crea (ultima posicion o monitor principal), no donde estas. `scripts/open-on-cursor-monitor.ps1` escucha los eventos de komorebi (`subscribe-pipe`) y mueve cada ventana nueva al monitor del mouse.
 - Con masir (foco sigue al mouse), cambiar de monitor con el teclado hacia un workspace vacio dejaba el cursor en el otro monitor y masir devolvia el foco ahi (Alt+2 cambiaba el workspace del monitor equivocado). Fix: `mouse_follows_focus: true` y el mismo script centra el cursor en el monitor enfocado cuando no hay ventana.
+- masir solo cambia el foco si la ventana enfocada tambien es gestionada. En un workspace vacio komorebi enfoca el escritorio, asi que al pasar el mouse al otro monitor no se enfocaba nada. `scripts/focus-from-desktop.ps1` cubre ese caso: con el foco en el escritorio, enfoca la ventana gestionada bajo el cursor (`-SelfTest` corre sus asserts).
