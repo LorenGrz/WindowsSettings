@@ -9,6 +9,19 @@ function Install-ConfigFile($source, $dest) {
   Copy-Item (Join-Path $root $source) $dest -Force
 }
 
+# komorebi nightly: trae el slide entre workspaces que usa komorebi.json (la 0.1.41 no lo conoce)
+$startKomorebi = Join-Path $root 'scripts\start-komorebi.ps1'
+& $startKomorebi -Install
+
+# Arranque automatico de komorebi con esa version
+$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'komorebi.lnk'
+if (Test-Path $lnk) { Copy-Item $lnk $backup -Force }
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+$shortcut.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$startKomorebi`""
+$shortcut.WindowStyle = 7
+$shortcut.Save()
+
 Install-ConfigFile 'komorebi.json'     (Join-Path $env:USERPROFILE 'komorebi.json')
 Install-ConfigFile 'applications.json' (Join-Path $env:USERPROFILE 'applications.json')
 Install-ConfigFile 'whkdrc'            (Join-Path $env:USERPROFILE '.config\whkdrc')
@@ -77,5 +90,5 @@ if (Test-Path $flow) {
 Set-TimeZone -Id 'Argentina Standard Time'
 
 Write-Host "Configuracion instalada. Backup: $backup" -ForegroundColor Green
-Write-Host "Reiniciar: komorebic stop --whkd --masir; komorebic start --whkd --masir; yasbc reload"
+Write-Host "Reiniciar: komorebic stop --whkd --masir; .\scripts\start-komorebi.ps1; yasbc reload"
 if ($isAdmin) { Write-Host "NoWinKeys aplicado: reiniciar Explorer (taskkill /f /im explorer.exe; start explorer)" }

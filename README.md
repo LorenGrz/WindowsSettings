@@ -11,6 +11,7 @@ Mi setup de Windows 11 estilo [Omarchy](https://github.com/LorenGrz/OmarchySetti
 | omarchy-shell bar | YASB | `yasb/config.yaml`, `yasb/styles.css` |
 | Walker | Flow Launcher | atajo propio `Alt + Space` (`install.ps1`); `Win + Space` de respaldo en `whkdrc` |
 | Focus follows mouse | masir | — |
+| Slide entre workspaces | komorebi nightly | `komorebi.json` (`animation`), `scripts/start-komorebi.ps1` |
 | Foco al salir de un workspace vacio | script propio | `scripts/focus-from-desktop.ps1` |
 | Apps nuevas en el monitor actual | script propio | `scripts/open-on-cursor-monitor.ps1` |
 | komorebi al dia al enchufar el HDMI | script propio | `scripts/fix-stale-monitors.ps1` |
@@ -34,17 +35,17 @@ Fuente: JetBrainsMono Nerd Font (familia `JetBrainsMono NF`).
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
-komorebic start --whkd --masir
+powershell -ExecutionPolicy Bypass -File .\scripts\start-komorebi.ps1
 yasbc start
 yasbc enable-autostart
 ```
 
-Arranque automatico: acceso directo en `shell:startup` a `komorebic-no-console.exe start --whkd --masir` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup" (sin acceso directo propio en `shell:startup`: duplica la entrada en apps de inicio). Ademas, acceso directo en `shell:startup` a `powershell -WindowStyle Hidden -File scripts/open-on-cursor-monitor.ps1` y otros iguales a `scripts/fix-stale-monitors.ps1` y `scripts/focus-from-desktop.ps1`: si komorebi queda con los monitores desfasados de Windows (pasa a veces al enchufar el HDMI y Win+flechas deja de cruzar de monitor), lo reinicia y devuelve cada ventana a su workspace.
+Arranque automatico: `install.ps1` crea el acceso directo en `shell:startup` a `scripts/start-komorebi.ps1` (sin `--bar`: la barra es YASB), YASB con `yasbc enable-autostart` y Flow Launcher con su opcion "Start on system startup" (sin acceso directo propio en `shell:startup`: duplica la entrada en apps de inicio). Ademas, acceso directo en `shell:startup` a `powershell -WindowStyle Hidden -File scripts/open-on-cursor-monitor.ps1` y otros iguales a `scripts/fix-stale-monitors.ps1` y `scripts/focus-from-desktop.ps1`: si komorebi queda con los monitores desfasados de Windows (pasa a veces al enchufar el HDMI y Win+flechas deja de cruzar de monitor), lo reinicia y devuelve cada ventana a su workspace.
 
 ## Look and feel (igual que Omarchy)
 
 - Gaps 2px, borde nativo de Windows 11 (`border_implementation: Windows`, sigue las esquinas redondeadas), acento azul `#89b4fa` (theme catppuccin de Omarchy).
-- Sin animaciones: `animation.enabled: false` en komorebi y en la barra YASB (las ventanas se mueven al instante).
+- Slide de 150 ms al cambiar de workspace, como en macOS (`animation` con solo `workspace` activado). Mover y redimensionar ventanas sigue siendo instantaneo, y la barra YASB no tiene animaciones.
 - Barra: menu + workspaces | reloj `dddd HH:mm` | solo la flecha de la bandeja (apps en segundo plano). Workspaces vacios al 50%, el activo muestra `󱓻`. Fondo opaco `#1e1e2e`.
 
 ## Atajos principales
@@ -85,6 +86,8 @@ komorebi ignora todo lo que corre desde `steamapps\common`, `Epic Games\` y `Rio
 
 ## Gotchas
 
+- El slide entre workspaces necesita komorebi nightly (0.1.42): la 0.1.41 no conoce la animacion `workspace`. `install.ps1` baja el zip oficial a `%LOCALAPPDATA%\komorebi-nightly\bin`, verifica el checksum y no toca la 0.1.41 de winget. Para actualizarlo: `komorebic stop --whkd --masir`, borrar esa carpeta `bin` y correr `scripts/start-komorebi.ps1 -Install`. Cuando salga una estable con el slide, volver a winget. Para volver a la 0.1.41: borrar `bin` y dejar `"animation": { "enabled": false }`.
+- Bugs abiertos del nightly: flash negro de 1 o 2 cuadros al terminar el slide en ventanas Chromium ([#1796](https://github.com/LGUG2Z/komorebi/issues/1796)) y la imagen de una ventana cerrada que a veces queda pegada hasta reiniciar komorebi ([#1781](https://github.com/LGUG2Z/komorebi/issues/1781)).
 - whkd no acepta nombres de proceso con guion en los bloques por app, y despues de un bloque `[ ]` tiene que haber al menos un atajo normal.
 - Claude Desktop usa `WS_EX_LAYERED`: esta en `layered_applications` + `manage_rules`, pero sin confirmar que komorebi lo gestione (pendiente: cerrarlo y reabrirlo con las reglas cargadas).
 - Si quedan huecos arriba/abajo despues de usar komorebi-bar: `komorebic monitor-work-area-offset <n> 0 0 0 0`.
