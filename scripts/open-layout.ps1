@@ -5,7 +5,8 @@
   sus apps van a la notebook, al mismo numero de workspace. Si komorebi no
   responde, no hace nada.
 
-  Docker Desktop y OpenVPN quedan minimizados en el ultimo workspace de la notebook.
+  Docker Desktop y OpenVPN quedan minimizados y sin gestionar por komorebi: el ultimo workspace de
+  la notebook, donde se los minimiza, queda vacio.
 
   La lista es fija: si cambia el setup, se edita $layout.
   -SelfTest corre los asserts de busqueda de ventana, de monitor y de regla.
@@ -37,7 +38,7 @@ $layout = @(
      Launch = { Start-Process chrome '--new-window' } }
   @{ Device = $notebook; Workspace = 2; Exe = 'Orca.exe';
      Launch = { Start-Process "$env:LOCALAPPDATA\Programs\orca\Orca.exe" } }
-  # Minimize: van al ultimo workspace de la notebook y quedan minimizadas; si el proceso ya corre
+  # Minimize: van al ultimo workspace de la notebook y ahi se minimizan; si el proceso ya corre
   # (minimizada o en la bandeja) no se vuelve a lanzar, porque lanzarla de nuevo la muestra
   @{ Device = $notebook; Workspace = 9; Exe = 'Docker Desktop.exe'; Minimize = $true;
      Launch = { Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe" } }
@@ -250,8 +251,7 @@ for ($pass = 0; $pass -lt 4; $pass++) {
     $kind, $id = Get-RuleTarget $entry $w
     $monitor = Get-MonitorIndex $state $entry.Device
     komorebic workspace-rule $kind $id $monitor $entry.Workspace *>$null
-    # Las Minimize no: quedan minimizadas y visitarlas solo las mostraria un instante
-    if (-not $entry.Minimize) { $touched += [pscustomobject]@{ Monitor = $monitor; Workspace = $entry.Workspace } }
+    $touched += [pscustomobject]@{ Monitor = $monitor; Workspace = $entry.Workspace }
     $misplaced++
   }
   if ($misplaced -eq 0) { break }
@@ -268,25 +268,45 @@ Add-Type -Namespace OpenLayout -Name Win32 -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
 '@
 
+# Minimizar con su workspace visible: ahi komorebi suelta la ventana. Minimizada en uno oculto la sigue
+# gestionando, y al entrar o salir de ese workspace el foco salta al otro monitor. Si ya estaba
+# minimizada se restaura antes: sin el cambio, komorebi no se entera
+function Hide-Windows($targets) {
+  $handles = @($targets | Where-Object { $_ } | ForEach-Object { [IntPtr][long]$_.Hwnd })
+  if (-not $handles.Count) { return }
+  # 4 = SW_SHOWNOACTIVATE, 7 = SW_SHOWMINNOACTIVE: ninguno de los dos toma el foco
+  foreach ($h in $handles) { [OpenLayout.Win32]::ShowWindow($h, 4) | Out-Null }
+  Start-Sleep -Seconds 1   # que komorebi las tome antes de minimizarlas
+  foreach ($h in $handles) { [OpenLayout.Win32]::ShowWindow($h, 7) | Out-Null }
+  Start-Sleep -Seconds 1   # que las suelte antes de cambiar de workspace
+}
+
 # Tilear de una los workspaces ocultos adonde fueron ventanas (ver Get-VisitPlan): sin esto se
 # reacomodan recien cuando entras a cada uno. Se ve un parpadeo corto mientras los recorre.
 $state = Get-State
-$plan = if ($state) { @(Get-VisitPlan $state $touched) } else { @() }
-if ($plan) {
+$toMinimize = @()
+if ($state) {
+  $windows = @(Get-StateWindows $state)
+  # Solo las que komorebi todavia gestiona: las ya soltadas no estan en el estado
+  $toMinimize = @(foreach ($entry in ($layout | Where-Object { $_.Minimize })) {
+    $w = Find-Window $windows $entry
+    if ($w) { [pscustomobject]@{ Hwnd = $w.hwnd; Monitor = (Get-MonitorIndex $state $entry.Device); Workspace = $entry.Workspace } }
+  })
+}
+$plan = if ($state) { @(Get-VisitPlan $state (@($touched) + $toMinimize)) } else { @() }
+if ($plan -or $toMinimize) {
   # mouse_follows_focus lleva el cursor a cada workspace visitado: se devuelve adonde estaba.
   # Per-monitor DPI aware (-4): con la notebook escalada, sin esto la posicion leida no es la real
   [OpenLayout.Win32]::SetProcessDpiAwarenessContext([IntPtr]-4) | Out-Null
   $cursor = New-Object OpenLayout.Win32+POINT
   $hasCursor = [OpenLayout.Win32]::GetCursorPos([ref]$cursor)
-  foreach ($step in $plan) { komorebic focus-monitor-workspace $step.Monitor $step.Workspace *>$null }
+  # Las que ya estan en el workspace visible no tienen visita en el plan
+  Hide-Windows ($toMinimize | Where-Object { $_.Workspace -eq [int]$state.monitors.elements[$_.Monitor].workspaces.focused })
+  foreach ($step in $plan) {
+    komorebic focus-monitor-workspace $step.Monitor $step.Workspace *>$null
+    Start-Sleep -Milliseconds 400   # el slide dura 200 ms y al terminar enfoca su ventana: sin esperar, le saca el foco al paso siguiente
+    Hide-Windows ($toMinimize | Where-Object { $_.Monitor -eq $step.Monitor -and $_.Workspace -eq $step.Workspace -and
+      $_.Workspace -ne [int]$state.monitors.elements[$_.Monitor].workspaces.focused })
+  }
   if ($hasCursor) { [OpenLayout.Win32]::SetCursorPos($cursor.X, $cursor.Y) | Out-Null }
-}
-
-# Minimizar despues de moverlas: en un workspace oculto komorebi la deja en su lugar (sigue en el
-# estado), asi la proxima corrida la encuentra y no la relanza
-$toMinimize = @($layout | Where-Object { $_.Minimize } | ForEach-Object { Find-Window $windows $_ } | Where-Object { $_ })
-if ($toMinimize) {
-  Start-Sleep -Seconds 1   # que komorebi termine de moverlas
-  # 7 = SW_SHOWMINNOACTIVE: minimiza sin robar el foco
-  foreach ($w in $toMinimize) { [OpenLayout.Win32]::ShowWindow([IntPtr][long]$w.hwnd, 7) | Out-Null }
 }
