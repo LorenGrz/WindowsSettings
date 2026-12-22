@@ -45,7 +45,7 @@ Arranque automatico: `install.ps1` crea el acceso directo en `shell:startup` a `
 ## Look and feel (igual que Omarchy)
 
 - Gaps 2px, borde nativo de Windows 11 (`border_implementation: Windows`, sigue las esquinas redondeadas), acento azul `#89b4fa` (theme catppuccin de Omarchy).
-- Slide de 150 ms al cambiar de workspace, como en macOS (`animation` con solo `workspace` activado). Mover y redimensionar ventanas sigue siendo instantaneo, y la barra YASB no tiene animaciones.
+- Slide de 200 ms al cambiar de workspace, como en macOS (`animation` con solo `workspace` activado). Mover y redimensionar ventanas sigue siendo instantaneo, y la barra YASB no tiene animaciones.
 - Barra: menu + workspaces | reloj `dddd HH:mm` | solo la flecha de la bandeja (apps en segundo plano). Workspaces vacios al 50%, el activo muestra `󱓻`. Fondo opaco `#1e1e2e`.
 
 ## Atajos principales

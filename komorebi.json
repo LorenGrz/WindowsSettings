@@ -26,7 +26,7 @@
 
   "animation": {
     "enabled": { "workspace": true, "movement": false, "transparency": false },
-    "duration": { "workspace": 150 },
+    "duration": { "workspace": 200 },
     "style": { "workspace": "EaseOutExpo" },
     "ghost_movement": true,
     "fps": 60
