@@ -66,7 +66,7 @@ Arranque automatico: `install.ps1` crea el acceso directo en `shell:startup` a `
 | `Win + F` / `Win + Shift + F` | Maximizar / monocle |
 | `Win + Shift + B` / `D` / `M` / `W` / `K` / `O` | Chrome / Docker Desktop / Spotify / WhatsApp Web (ventana app de Chrome) / Slack / Orca |
 | `Win + Shift + E` / `S` | Explorador / captura |
-| `Win + Shift + H` | Abrir Slack, WhatsApp Web, Spotify, Jira y PRs de CX (webapps de Chrome), un Chrome libre, Orca y Docker, cada una en su monitor y workspace (si ya esta abierta, la lleva a su lugar) |
+| `Win + Shift + H` | Abrir Slack, WhatsApp Web, Spotify, Jira y PRs de CX (webapps de Chrome), un Chrome libre y Orca, cada una en su monitor y workspace (si ya esta abierta, la lleva a su lugar); Docker y OpenVPN quedan minimizados |
 | `Win + Shift + R` / `Win + O` | Recargar komorebi / whkd |
 | `Win + Shift + T` | Reacomodar ventanas (retile) |
 | `Win + Shift + Y` | Recargar YASB |
@@ -100,3 +100,4 @@ komorebi ignora todo lo que corre desde `steamapps\common`, `Epic Games\` y `Rio
 - Con masir (foco sigue al mouse), cambiar de monitor con el teclado hacia un workspace vacio dejaba el cursor en el otro monitor y masir devolvia el foco ahi (Alt+2 cambiaba el workspace del monitor equivocado). Fix: `mouse_follows_focus: true` y el mismo script centra el cursor en el monitor enfocado cuando no hay ventana.
 - masir solo cambia el foco si la ventana enfocada tambien es gestionada. En un workspace vacio komorebi enfoca el escritorio, asi que al pasar el mouse al otro monitor no se enfocaba nada. `scripts/focus-from-desktop.ps1` cubre ese caso: con el foco en el escritorio, enfoca la ventana gestionada bajo el cursor (`-SelfTest` corre sus asserts).
 - komorebi solo tilea el workspace visible de cada monitor: una ventana que se manda a un workspace oculto (reglas, `enforce-workspace-rules`) conserva el tamano que traia y se reacomoda recien al entrar ahi; `komorebic retile` tampoco toca los ocultos. `scripts/open-layout.ps1` por eso entra una vez a cada workspace adonde mando ventanas y vuelve al que estabas (y el cursor a su lugar): un parpadeo corto al final del atajo, y despues ya esta todo acomodado.
+- Una ventana minimizada en un workspace oculto sigue gestionada por komorebi, que le da el foco al entrar ahi. Si su posicion guardada cae en el otro monitor, komorebi salta a ese monitor (`Win + 0` en la notebook saltaba al Samsung por Docker); al salir, Windows le puede pasar el foco a una ventana del otro monitor. Minimizada con el workspace visible, komorebi la suelta: por eso `scripts/open-layout.ps1` minimiza Docker y OpenVPN durante ese recorrido.
