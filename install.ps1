@@ -74,7 +74,7 @@ if ($isAdmin) {
 }
 
 # Flow Launcher: su atajo propio es Alt+Space y abre al instante. Windows reserva Win+Space y Flow no puede
-# registrarlo: whkd lo toma de respaldo, relanzando Flow (tarda ~1,4 s).
+# registrarlo.
 # Se cierra forzado: al cerrarse normal, Flow guarda encima la config que tiene en memoria.
 $flow = Join-Path $env:APPDATA 'FlowLauncher\Settings\Settings.json'
 if (Test-Path $flow) {
