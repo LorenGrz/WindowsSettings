@@ -9,7 +9,7 @@ Mi setup de Windows 11 estilo [Omarchy](https://github.com/LorenGrz/OmarchySetti
 | Hyprland | komorebi | `komorebi.json`, `applications.json` |
 | Atajos de Hyprland | whkd | `whkdrc` |
 | omarchy-shell bar | YASB | `yasb/config.yaml`, `yasb/styles.css` |
-| Walker | Flow Launcher | atajo propio `Alt + Space` (`install.ps1`); `Win + Space` de respaldo en `whkdrc` |
+| Walker | Flow Launcher | atajo propio `Alt + Space` (`install.ps1`) |
 | Focus follows mouse | masir | — |
 | Slide entre workspaces | komorebi nightly | `komorebi.json` (`animation`), `scripts/start-komorebi.ps1` |
 | Foco al salir de un workspace vacio | script propio | `scripts/focus-from-desktop.ps1` |
@@ -53,7 +53,7 @@ Arranque automatico: `install.ps1` crea el acceso directo en `shell:startup` a `
 | Atajo | Accion |
 |---|---|
 | `Win + Enter` | Terminal |
-| `Alt + Space` | Flow Launcher (al instante; `Win + Space` tambien, via whkd, pero tarda ~1,4 s) |
+| `Alt + Space` | Flow Launcher |
 | `Win + W` | Cerrar ventana |
 | `Win + flechas` | Enfocar ventana (sin hjkl: `Win + L` bloquea la PC) |
 | `Win + Shift + flechas` | Mover ventana |
@@ -94,7 +94,7 @@ komorebi ignora todo lo que corre desde `steamapps\common`, `Epic Games\` y `Rio
 - Si quedan huecos arriba/abajo despues de usar komorebi-bar: `komorebic monitor-work-area-offset <n> 0 0 0 0`.
 - Flow Launcher: desactivar "Dialog Jump" (`EnableDialogJump: false`). Su atajo Alt+G choca con otro programa y el aviso de error bloquea el buscador, asi que el buscador parece no andar.
 - Tecla Win: whkd la captura antes que Windows, pero `install.ps1` igual apaga Snap (libera `Win + flechas`) y, corriendo como administrador, pone `NoWinKeys=1` (apaga los atajos Win de Explorer; reiniciar Explorer). `Win + L` no se puede capturar.
-- `Win + Space`: Windows lo reserva para el idioma del teclado y Flow no puede registrarlo ("Failed to register hotkey"). Lo toma whkd, que relanza Flow (una segunda instancia le muestra la ventana; se cierra con `Esc`), pero tarda ~1,4 s: ~0,3 s la PowerShell que abre whkd y ~1,1 s la segunda instancia. Por eso el atajo propio de Flow es `Alt + Space`, que abre al instante. Para editar su `Settings.json` a mano, cerrar Flow forzado: al cerrarse normal guarda encima la config en memoria.
+- `Win + Space`: Windows lo reserva para el idioma del teclado y Flow no puede registrarlo ("Failed to register hotkey"), por eso el atajo de Flow es `Alt + Space`. Para editar su `Settings.json` a mano, cerrar Flow forzado: al cerrarse normal guarda encima la config en memoria.
 - Flow Launcher va en `ignore_rules` de komorebi: como flotante, komorebi le achica la ventana.
 - Las ventanas nuevas se abren donde Windows las crea (ultima posicion o monitor principal), no donde estas. `scripts/open-on-cursor-monitor.ps1` escucha los eventos de komorebi (`subscribe-pipe`) y mueve cada ventana nueva al monitor del mouse.
 - Con masir (foco sigue al mouse), cambiar de monitor con el teclado hacia un workspace vacio dejaba el cursor en el otro monitor y masir devolvia el foco ahi (Alt+2 cambiaba el workspace del monitor equivocado). Fix: `mouse_follows_focus: true` y el mismo script centra el cursor en el monitor enfocado cuando no hay ventana.
